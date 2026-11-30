@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOXIC ARCADE // Bio-Hazard Retro Game Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-obsidian: #0b0e11;
+      --panel-dark: #12171d;
+      --neon-green: #39ff14;
+      --neon-purple: #b026ff;
+      --hazard-yellow: #fcee09;
+      --toxic-cyan: #00f0ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-obsidian);
+      color: #e6f4ea;
+      font-family: 'Share Tech Mono', monospace;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(57, 255, 20, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(176, 38, 255, 0.09) 0%, transparent 45%),
+        linear-gradient(rgba(57, 255, 20, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57, 255, 20, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    .font-arcade {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .glow-green {
+      text-shadow: 0 0 8px rgba(57, 255, 20, 0.75), 0 0 20px rgba(57, 255, 20, 0.45);
+    }
+
+    .glow-purple {
+      text-shadow: 0 0 8px rgba(176, 38, 255, 0.8), 0 0 22px rgba(176, 38, 255, 0.45);
+    }
+
+    .glow-yellow {
+      text-shadow: 0 0 8px rgba(252, 238, 9, 0.8), 0 0 18px rgba(252, 238, 9, 0.4);
+    }
+
+    .scanlines::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.22) 50%
+      );
+      background-size: 100% 4px;
+      z-index: 60;
+    }
+
+    .cabinet-card {
+      background: linear-gradient(165deg, #141a21 0%, #0d1116 100%);
+      border: 1px solid rgba(57, 255, 20, 0.25);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), inset 0 0 18px rgba(57, 255, 20, 0.04);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .cabinet-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--neon-green);
+      box-shadow: 0 14px 32px rgba(57, 255, 20, 0.22), inset 0 0 24px rgba(57, 255, 20, 0.1);
+    }
+
+    .btn-arcade {
+      transition: all 0.14s ease;
+    }
+
+    .btn-arcade:active {
+      transform: scale(0.95);
+    }
+
+    .hazard-bar {
+      height: 4px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #fcee09,
+        #fcee09 10px,
+        #11151a 10px,
+        #11151a 20px
+      );
+    }
+
+    @keyframes floatBob {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .animate-press-start {
+      animation: floatBob 1.35s ease-in-out infinite;
+    }
+
+    .animate-press-start:hover {
+      animation-play-state: paused;
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    @keyframes hoverBob {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .hover-bob {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .hover-bob:hover {
+      animation: hoverBob 0.85s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="scanlines flex flex-col justify-between selection:bg-[#39ff14] selection:text-black">
+
+  <!-- ==================== FULLSCREEN WELCOME START SCREEN ==================== -->
+  <section id="welcomeScreen" class="fixed inset-0 z-50 bg-[#0b0e11] flex flex-col justify-between overflow-y-auto"
+    style="background-image: radial-gradient(circle at 50% 35%, rgba(57, 255, 20, 0.12) 0%, transparent 52%), radial-gradient(circle at 50% 75%, rgba(176, 38, 255, 0.14) 0%, transparent 55%), linear-gradient(rgba(57, 255, 20, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(57, 255, 20, 0.03) 1px, transparent 1px); background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;">
+    <div class="hazard-bar w-full shrink-0"></div>
+
+    <div class="flex-grow flex flex-col items-center justify-center px-4 py-10 text-center max-w-4xl mx-auto">
+      <!-- Bright Neon TOXIC ARCADE Title Above Logo -->
+      <h1 class="font-arcade font-black text-4xl sm:text-6xl md:text-7xl tracking-wider text-[#39ff14] glow-green leading-none mb-6">
+        TOXIC <span class="text-[#b026ff] glow-purple">ARCADE</span>
+      </h1>
+
+      <!-- Biohazard Emblem + Toxic Waste Barrel Badge -->
+      <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#131920] border-2 border-[#39ff14]/70 flex items-center justify-center shadow-[0_0_35px_rgba(57,255,20,0.35)] mb-6">
+        <svg class="w-16 h-16 sm:w-20 sm:h-20" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Toxic Waste Barrel (Background) -->
+          <rect x="16" y="10" width="32" height="44" rx="5" fill="#18221c" stroke="#39ff14" stroke-width="2.2"/>
+          <!-- Barrel Top & Bottom Rims + Center Rib -->
+          <rect x="13" y="13" width="38" height="4" rx="2" fill="#fcee09"/>
+          <rect x="14" y="30" width="36" height="3.5" rx="1.5" fill="#39ff14" opacity="0.85"/>
+          <rect x="13" y="47" width="38" height="4" rx="2" fill="#fcee09"/>
+          <!-- Oozing Toxic Slime Drip on Barrel Rim -->
+          <path d="M21 17v5a2 2 0 0 0 4 0v-5h4v8a2 2 0 0 0 4 0v-8" fill="#39ff14"/>
+          <!-- Clean Centered Biohazard Symbol (Foreground) -->
+          <g transform="translate(32, 33)">
+            <circle cx="0" cy="0" r="11" fill="#0b0e11" fill-opacity="0.82" stroke="#b026ff" stroke-width="1.6"/>
+            <path d="M0 -2.5 A 4.8 4.8 0 0 0 -4.2 -9.5 M0 -2.5 A 4.8 4.8 0 0 1 4.2 -9.5" stroke="#39ff14" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M-2.2 1.3 A 4.8 4.8 0 0 0 -8.4 6.2 M-2.2 1.3 A 4.8 4.8 0 0 1 -6.1 8.4" stroke="#39ff14" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M2.2 1.3 A 4.8 4.8 0 0 1 8.4 6.2 M2.2 1.3 A 4.8 4.8 0 0 0 6.1 8.4" stroke="#39ff14" stroke-width="2.3" stroke-linecap="round"/>
+            <circle cx="0" cy="0" r="2.3" fill="#fcee09"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Status Pill -->
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#131920] border border-[#fcee09]/45 text-[#fcee09] text-[11px] sm:text-xs font-bold tracking-widest uppercase mb-4 shadow-[0_0_15px_rgba(252,238,9,0.18)]">
+        <span class="w-2 h-2 rounded-full bg-[#39ff14] animate-ping"></span>
+        <span>INSERT COIN • FREE PLAY SYSTEM ONLINE</span>
+      </div>
+      <!-- Moving Up & Down PRESS START Button + About Me & Music Controls -->
+      <div class="mt-10 sm:mt-12 flex flex-col items-center gap-4">
+        <button id="pressStartBtn" type="button" onclick="enterToxicArcade()"
+          class="animate-press-start btn-arcade px-9 sm:px-12 py-4 sm:py-5 rounded-2xl bg-[#39ff14] text-[#080b0e] font-arcade font-black text-xl sm:text-2xl tracking-widest uppercase border-2 border-[#fcee09] shadow-[0_0_30px_rgba(57,255,20,0.65),0_6px_0_#196e08] hover:bg-[#57ff38] cursor-pointer">
+          ▶ PRESS START
+        </button>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-1">
+          <!-- About Me Button -->
+          <button id="aboutMeBtn" type="button" onclick="openAboutModal()"
+            class="hover-bob btn-arcade px-5 py-2.5 rounded-xl bg-[#141a21] border-2 border-[#00f0ff]/65 hover:border-[#00f0ff] hover:bg-[#00f0ff]/15 text-xs font-arcade font-bold tracking-wider text-[#00f0ff] flex items-center gap-2 shadow-[0_0_16px_rgba(0,240,255,0.25)] cursor-pointer">
+            <span>☣</span>
+            <span>ABOUT ME</span>
+          </button>
+
+          <!-- Boss Theme Music Control on Welcome Screen -->
+          <button id="welcomeMusicBtn" type="button" onclick="toggleBossMusic()"
+            class="hover-bob btn-arcade px-4 py-2.5 rounded-xl bg-[#12171d]/90 border-2 border-[#b026ff]/60 hover:border-[#b026ff] text-xs font-bold text-slate-200 flex items-center gap-2 shadow-[0_0_15px_rgba(176,38,255,0.22)] cursor-pointer">
+            <span id="welcomeMusicIcon">🎵</span>
+            <span id="welcomeMusicLabel">BOSS THEME: TAP TO PLAY</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Arcade Style High Score Leaderboard on Welcome Screen -->
+      <div class="mt-8 w-full max-w-2xl rounded-2xl bg-[#12171d]/95 border-2 border-[#fcee09]/55 shadow-[0_0_28px_rgba(252,238,9,0.16)] overflow-hidden text-left">
+        <div class="px-4 py-2.5 bg-[#181f27] border-b border-[#fcee09]/35 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-[#fcee09] text-sm">🏆</span>
+            <span class="font-arcade font-black text-xs sm:text-sm tracking-widest text-[#fcee09] glow-yellow uppercase">TOXIC HALL OF FAME • HIGH SCORES</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="ScoreStore.exportBackup()" title="Copy save code to keep scores forever"
+              class="px-2 py-0.5 rounded bg-[#0b0e11] border border-[#39ff14]/45 hover:border-[#39ff14] text-[10px] font-bold text-[#39ff14] cursor-pointer">
+              💾 SAVE CODE
+            </button>
+            <button type="button" onclick="ScoreStore.openRestorePrompt()" title="Restore saved scores"
+              class="px-2 py-0.5 rounded bg-[#0b0e11] border border-[#00f0ff]/45 hover:border-[#00f0ff] text-[10px] font-bold text-[#00f0ff] cursor-pointer">
+              📂 LOAD CODE
+            </button>
+          </div>
+        </div>
+        <div id="hofStatusBanner" class="hidden px-4 py-1.5 bg-[#39ff14]/15 border-b border-[#39ff14]/30 text-[11px] font-bold text-[#39ff14] flex items-center justify-between gap-2">
+          <span id="hofStatusText"></span>
+          <button type="button" onclick="document.getElementById('hofStatusBanner').classList.add('hidden')" class="text-slate-300 hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div id="hofRestorePanel" class="hidden px-4 py-2.5 bg-[#0b0e11] border-b border-[#00f0ff]/35 flex items-center gap-2">
+          <input id="hofRestoreInput" type="text" placeholder="Paste your saved Hall of Fame code here..."
+            class="flex-1 px-3 py-1.5 rounded-lg bg-[#12171d] border border-[#00f0ff]/50 text-xs text-white focus:outline-none focus:border-[#39ff14]" />
+          <button type="button" onclick="ScoreStore.applyRestoreCode()"
+            class="px-3 py-1.5 rounded-lg bg-[#39ff14] text-black font-arcade font-bold text-[10px] cursor-pointer">
+            RESTORE
+          </button>
+        </div>
+        <div class="p-3 sm:p-4">
+          <div class="grid grid-cols-12 text-[10px] font-arcade font-bold text-slate-400 tracking-wider pb-2 border-b border-slate-800 px-2">
+            <div class="col-span-2">RANK</div>
+            <div class="col-span-4">PLAYER</div>
+            <div class="col-span-3">CABINET</div>
+            <div class="col-span-3 text-right">SCORE</div>
+          </div>
+          <div id="welcomeLeaderboardBody" class="divide-y divide-slate-800/70 max-h-48 overflow-y-auto">
+            <!-- Populated dynamically by LeaderboardStore -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Cabinet Roster Strip -->
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 w-full max-w-2xl text-[11px]">
+        <div class="px-3 py-2 rounded-xl bg-[#12171d]/80 border border-[#39ff14]/25 text-[#39ff14] font-bold">01 • CATERPILLAR</div>
+        <div class="px-3 py-2 rounded-xl bg-[#12171d]/80 border border-[#fcee09]/25 text-[#fcee09] font-bold">02 • TOXIC HOPPER</div>
+        <div class="px-3 py-2 rounded-xl bg-[#12171d]/80 border border-[#00f0ff]/25 text-[#00f0ff] font-bold">03 • BIO-BLOCKS</div>
+        <div class="px-3 py-2 rounded-xl bg-[#12171d]/80 border border-[#b026ff]/25 text-[#b026ff] font-bold">04 • HAZARD CHOMP</div>
+      </div>
+    </div>
+
+    <div class="hazard-bar w-full shrink-0"></div>
+  </section>
+
+  <!-- ==================== PLAYER NAME ENTRY MODAL ==================== -->
+  <div id="playerNameModal" class="hidden fixed inset-0 z-50 bg-[#070a0d]/90 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target === this) closeNameModal()">
+    <div class="w-full max-w-md rounded-2xl bg-[#12171d] border-2 border-[#39ff14]/75 shadow-[0_0_45px_rgba(57,255,20,0.32)] overflow-hidden">
+      <div class="hazard-bar w-full"></div>
+      <div class="p-6 sm:p-7 space-y-5 text-center">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#39ff14]/15 border border-[#39ff14]/50 text-[#39ff14] text-xs font-bold tracking-widest uppercase">
+          <span>NEW CHALLENGER</span>
+        </div>
+
+        <h2 class="font-arcade text-2xl sm:text-3xl font-black text-white tracking-wide">
+          ENTER YOUR <span class="text-[#39ff14] glow-green">TAG</span>
+        </h2>
+
+        <p class="text-xs sm:text-sm text-slate-300">
+          Your name will be stamped onto the <span class="text-[#fcee09] font-bold">Toxic Hall of Fame</span> when you set new scores!
+        </p>
+
+        <div class="space-y-2">
+          <input id="playerNameInput" type="text" maxlength="12" placeholder="PLAYER 1"
+            onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmPlayerName(); }"
+            class="w-full px-4 py-3.5 rounded-xl bg-[#090c0f] border-2 border-[#b026ff]/70 focus:border-[#39ff14] focus:outline-none text-center font-arcade font-black text-xl tracking-widest text-[#39ff14] uppercase placeholder:text-slate-600 shadow-[inset_0_0_15px_rgba(0,0,0,0.8)]" />
+          <p id="playerNameError" class="hidden text-xs font-bold text-[#ff2a6d]">Please enter a name or arcade tag to start!</p>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 pt-1">
+          <button type="button" onclick="closeNameModal()"
+            class="btn-arcade px-4 py-3 rounded-xl bg-[#1b222c] border border-slate-600 hover:border-slate-400 text-xs font-arcade font-bold text-slate-300 cursor-pointer">
+            CANCEL
+          </button>
+          <button type="button" onclick="confirmPlayerName()"
+            class="hover-bob btn-arcade px-7 py-3 rounded-xl bg-[#39ff14] text-black font-arcade font-black text-sm tracking-widest uppercase border-2 border-[#fcee09] shadow-[0_0_22px_rgba(57,255,20,0.55)] hover:bg-[#57ff38] cursor-pointer">
+            ▶ START ARCADE
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ABOUT ME MODAL ==================== -->
+  <div id="aboutModal" class="hidden fixed inset-0 z-50 bg-[#070a0d]/85 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target === this) closeAboutModal()">
+    <div class="w-full max-w-lg rounded-2xl bg-[#12171d] border-2 border-[#39ff14]/60 shadow-[0_0_40px_rgba(57,255,20,0.28)] overflow-hidden">
+      <div class="hazard-bar w-full"></div>
+      <div class="p-6 sm:p-7 space-y-4 text-left">
+        <div class="flex items-center justify-between gap-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#39ff14]/15 border border-[#39ff14]/50 text-[#39ff14] text-xs font-bold tracking-widest uppercase">
+            <span>CREATOR PROFILE</span>
+          </div>
+          <button type="button" onclick="closeAboutModal()"
+            class="btn-arcade px-3 py-1.5 rounded-xl bg-[#1b222c] border border-slate-600 hover:border-[#fcee09] text-xs font-bold text-[#fcee09] cursor-pointer">
+            ✕ CLOSE
+          </button>
+        </div>
+
+        <h2 class="font-arcade text-2xl sm:text-3xl font-black text-white tracking-wide">
+          HEY, I'M <span class="text-[#39ff14] glow-green">BAILEY</span>!
+        </h2>
+
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Welcome to <span class="text-[#39ff14] font-bold">Toxic Arcade</span> — my custom retro-neon game hub built around classic arcade energy, glowing biohazard aesthetics, and pure playable fun.
+        </p>
+
+        <div class="rounded-xl bg-[#0b0e11] border border-[#b026ff]/40 p-4 space-y-2 text-xs text-slate-300">
+          <div class="font-arcade text-[#fcee09] font-bold tracking-wider">ARCADE HIGHLIGHTS</div>
+          <p>• <span class="text-[#39ff14] font-bold">Caterpillar:</span> Started as a project I originally built and hosted on GitHub, now upgraded right inside this cabinet.</p>
+          <p>• <span class="text-[#00f0ff] font-bold">Retro Vibes:</span> Inspired by 16-bit industrial soundtracks, late-night arcade cabinets, and crisp neon pixel action.</p>
+          <p>• <span class="text-[#b026ff] font-bold">Zero Coins Needed:</span> Built to jump straight in, chase high scores, and have a blast anytime.</p>
+        </div>
+
+        <div class="pt-2 flex justify-end">
+          <button type="button" onclick="closeAboutModal()"
+            class="hover-bob btn-arcade px-6 py-2.5 rounded-xl bg-[#39ff14] text-black font-arcade font-extrabold text-xs tracking-widest uppercase shadow-[0_0_18px_rgba(57,255,20,0.45)] cursor-pointer">
+            BACK TO WELCOME
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HAZARD BAR -->
+  <div class="hazard-bar w-full"></div>
+
+  <!-- HEADER BAR -->
+  <header class="sticky top-0 z-40 bg-[#0b0e11]/90 backdrop-blur-md border-b border-[#39ff14]/25 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="ArcadeHub.returnToLobby()">
+        <div class="w-11 h-11 rounded-xl bg-[#151c24] border border-[#39ff14]/60 flex items-center justify-center shadow-[0_0_14px_rgba(57,255,20,0.3)]">
+          <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="16" y="10" width="32" height="44" rx="5" fill="#18221c" stroke="#39ff14" stroke-width="2.4"/>
+            <rect x="13" y="13" width="38" height="4" rx="2" fill="#fcee09"/>
+            <rect x="13" y="47" width="38" height="4" rx="2" fill="#fcee09"/>
+            <g transform="translate(32, 32)">
+              <circle cx="0" cy="0" r="11" fill="#0b0e11" stroke="#b026ff" stroke-width="1.8"/>
+              <path d="M0 -2.5 A 4.8 4.8 0 0 0 -4.2 -9.5 M0 -2.5 A 4.8 4.8 0 0 1 4.2 -9.5" stroke="#39ff14" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M-2.2 1.3 A 4.8 4.8 0 0 0 -8.4 6.2 M-2.2 1.3 A 4.8 4.8 0 0 1 -6.1 8.4" stroke="#39ff14" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M2.2 1.3 A 4.8 4.8 0 0 1 8.4 6.2 M2.2 1.3 A 4.8 4.8 0 0 0 6.1 8.4" stroke="#39ff14" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="2.3" fill="#fcee09"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-arcade font-black text-xl sm:text-2xl tracking-wider text-[#39ff14] glow-green leading-none">
+            TOXIC <span class="text-[#b026ff] glow-purple">ARCADE</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 tracking-widest uppercase mt-0.5">Bio-Hazard Cabinet Hub • 4 Classics</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#12171d] border border-[#b026ff]/45 text-xs">
+          <span class="text-[#b026ff] font-bold">PLAYER:</span>
+          <span id="activePlayerBadge" class="font-arcade text-[#39ff14] font-bold uppercase">PLAYER 1</span>
+        </div>
+
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#12171d] border border-[#fcee09]/35 text-xs">
+          <span class="text-[#fcee09] font-bold">SESSION PTS:</span>
+          <span id="totalArcadePoints" class="font-arcade text-white font-bold">0</span>
+        </div>
+
+        <button id="soundToggleBtn" type="button" onclick="SoundFX.toggle()"
+          class="btn-arcade px-3 py-2 rounded-xl bg-[#12171d] border border-[#39ff14]/40 hover:border-[#39ff14] text-xs font-bold text-[#39ff14] flex items-center gap-1.5 cursor-pointer"
+          title="Toggle Synth Sound Effects">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline">SFX ON</span>
+        </button>
+
+        <button id="lobbyBackBtn" type="button" onclick="ArcadeHub.returnToLobby()"
+          class="hidden btn-arcade px-3.5 py-2 rounded-xl bg-[#b026ff]/20 border border-[#b026ff] hover:bg-[#b026ff]/35 text-xs font-bold text-white flex items-center gap-1.5 shadow-[0_0_12px_rgba(176,38,255,0.3)] cursor-pointer">
+          <span>◀</span>
+          <span>ALL GAMES</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== LOBBY VIEW ==================== -->
+    <section id="lobbyView" class="space-y-6">
+      <!-- Top Back to Home Screen Action Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="returnToWelcomeScreen()"
+          class="hover-bob btn-arcade px-4 py-2.5 rounded-xl bg-[#141a21] border-2 border-[#fcee09]/65 hover:border-[#fcee09] text-[#fcee09] font-arcade font-bold text-xs tracking-wider flex items-center gap-2 shadow-[0_0_18px_rgba(252,238,9,0.22)] cursor-pointer">
+          <span>◀</span>
+          <span>BACK TO HOME SCREEN</span>
+        </button>
+
+        <span class="text-xs text-slate-400 tracking-widest uppercase">4 MUTATED CABINETS ONLINE</span>
+      </div>
+
+      <div class="rounded-2xl bg-[#12171d]/90 border border-[#39ff14]/30 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-[0_0_30px_rgba(57,255,20,0.07)]">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#39ff14]/15 border border-[#39ff14]/40 text-[#39ff14] text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#39ff14] animate-pulse"></span>
+            <span>CHALLENGER: <span id="lobbyPlayerName" class="text-[#fcee09] uppercase">PLAYER 1</span> • SESSION CABINETS</span>
+          </div>
+          <h2 class="font-arcade text-xl sm:text-2xl font-bold text-white">SELECT YOUR MUTATED CABINET</h2>
+          <p class="text-sm text-slate-300 mt-1 max-w-2xl">
+            Step into the Toxic Arcade. Slither through radioactive orchards in <span class="text-[#39ff14] font-bold">Caterpillar</span>, cross acid highways in <span class="text-[#fcee09] font-bold">Toxic Hopper</span>, stack isotope cores in <span class="text-[#00f0ff] font-bold">Bio-Blocks</span>, or clear the reactor maze in <span class="text-[#b026ff] font-bold">Hazard Chomp</span>.
+          </p>
+        </div>
+        <div class="flex sm:hidden items-center gap-2 px-3 py-2 rounded-xl bg-[#0b0e11] border border-[#fcee09]/40 text-xs w-full justify-between">
+          <span class="text-[#fcee09] font-bold">TOTAL ARCADE SCORE</span>
+          <span id="totalArcadePointsMobile" class="font-arcade text-white font-bold">0</span>
+        </div>
+      </div>
+
+      <!-- 4-GAME CABINET GRID -->
+      <div id="cabinetGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Cards dynamically populated by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ACTIVE GAME VIEW ==================== -->
+    <section id="gameView" class="hidden flex flex-col items-center">
+      <!-- Game Top HUD Bar -->
+      <div class="w-full max-w-3xl rounded-2xl bg-[#12171d] border border-[#39ff14]/35 p-3 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+        <div class="flex items-center gap-3">
+          <span id="hudBadge" class="px-2.5 py-1 rounded-lg bg-[#39ff14]/15 border border-[#39ff14]/50 text-[#39ff14] font-arcade text-xs font-bold">GAME</span>
+          <h2 id="hudTitle" class="font-arcade text-lg sm:text-xl font-extrabold text-white tracking-wide">CATERPILLAR</h2>
+        </div>
+
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div class="text-center">
+            <div class="text-[10px] text-slate-400 uppercase">SCORE</div>
+            <div id="hudScore" class="font-arcade text-lg sm:text-xl font-bold text-[#39ff14] glow-green">0</div>
+          </div>
+          <div class="text-center">
+            <div class="text-[10px] text-slate-400 uppercase">HIGH</div>
+            <div id="hudHighScore" class="font-arcade text-lg sm:text-xl font-bold text-[#fcee09]">0</div>
+          </div>
+          <div id="hudExtraBox" class="text-center">
+            <div id="hudExtraLabel" class="text-[10px] text-slate-400 uppercase">LEVEL</div>
+            <div id="hudExtraValue" class="font-arcade text-lg sm:text-xl font-bold text-[#b026ff]">1</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="pauseBtn" type="button" onclick="ArcadeHub.togglePause()"
+            class="btn-arcade px-3 py-2 rounded-xl bg-[#1b222c] border border-slate-600 hover:border-[#fcee09] text-xs font-bold text-[#fcee09] cursor-pointer">
+            ⏸ PAUSE
+          </button>
+          <button type="button" onclick="ArcadeHub.restartGame()"
+            class="btn-arcade px-3 py-2 rounded-xl bg-[#1b222c] border border-slate-600 hover:border-[#39ff14] text-xs font-bold text-[#39ff14] cursor-pointer">
+            ↻ RESET
+          </button>
+        </div>
+      </div>
+
+      <!-- Canvas Cabinet Screen Wrapper -->
+      <div class="relative w-full max-w-3xl flex flex-col lg:flex-row items-center justify-center gap-4">
+        <div id="canvasContainer" class="relative w-full max-w-[520px] aspect-square rounded-2xl bg-[#090c0f] border-2 border-[#39ff14]/50 shadow-[0_0_35px_rgba(57,255,20,0.18)] overflow-hidden flex items-center justify-center">
+          <canvas id="arcadeCanvas" class="block w-full h-full"></canvas>
+
+          <!-- In-Cabinet Overlay for Start / Pause / Game Over -->
+          <div id="canvasOverlay" class="hidden absolute inset-0 bg-[#080b0e]/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-20">
+            <div id="overlayBadge" class="px-3 py-1 rounded-full bg-[#b026ff]/25 border border-[#b026ff] text-[#b026ff] text-xs font-bold mb-2">PAUSED</div>
+            <h3 id="overlayTitle" class="font-arcade text-2xl sm:text-3xl font-black text-white mb-2">GAME PAUSED</h3>
+            <p id="overlaySubtitle" class="text-sm text-slate-300 max-w-xs mb-6">Press Resume or Spacebar to continue playing.</p>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <button id="overlayPrimaryBtn" type="button" onclick="ArcadeHub.handleOverlayAction()"
+                class="btn-arcade px-6 py-3 rounded-xl bg-[#39ff14] text-black font-arcade font-extrabold text-sm tracking-wider shadow-[0_0_20px_rgba(57,255,20,0.5)] hover:bg-[#52ff30] cursor-pointer">
+                RESUME
+              </button>
+              <button type="button" onclick="ArcadeHub.returnToLobby()"
+                class="btn-arcade px-5 py-3 rounded-xl bg-[#182028] border border-slate-600 text-slate-200 font-arcade font-bold text-xs hover:border-white cursor-pointer">
+                LOBBY
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side Panel (Used for Bio-Blocks Next Piece & Controls Guide) -->
+        <aside id="sideInfoPanel" class="w-full max-w-[520px] lg:w-52 rounded-2xl bg-[#12171d] border border-[#39ff14]/25 p-4 flex flex-row lg:flex-col justify-between items-center lg:items-stretch gap-4">
+          <div id="nextPieceBox" class="hidden flex-col items-center bg-[#090c0f] border border-[#00f0ff]/35 rounded-xl p-3">
+            <span class="text-[11px] font-bold text-[#00f0ff] tracking-widest mb-2">NEXT ISOTOPE</span>
+            <canvas id="nextPieceCanvas" width="96" height="96" class="rounded-lg"></canvas>
+          </div>
+
+          <div class="flex-1 text-xs space-y-2">
+            <div class="font-arcade text-[#fcee09] font-bold text-xs tracking-wider">CONTROLS</div>
+            <p id="controlsHelpText" class="text-slate-300 leading-relaxed">
+              Use Arrow Keys or WASD to steer. Swipe or tap the D-Pad below on touch screens.
+            </p>
+          </div>
+
+          <button id="actionBtnDesktop" type="button" onclick="ArcadeHub.triggerAction()"
+            class="btn-arcade px-4 py-2.5 rounded-xl bg-[#b026ff]/25 border border-[#b026ff] text-white font-arcade text-xs font-bold hover:bg-[#b026ff]/40 cursor-pointer">
+            ACTION / DROP
+          </button>
+        </aside>
+      </div>
+
+      <!-- Mobile / On-Screen Tactile Arcade Controller -->
+      <div class="mt-5 w-full max-w-md flex items-center justify-between gap-4 px-2 select-none">
+        <!-- D-Pad -->
+        <div class="grid grid-cols-3 gap-1.5 w-36 h-36">
+          <div></div>
+          <button type="button" onpointerdown="ArcadeHub.inputDir('UP')"
+            class="btn-arcade rounded-xl bg-[#161d24] border border-[#39ff14]/45 active:bg-[#39ff14] active:text-black text-[#39ff14] font-bold text-lg flex items-center justify-center shadow cursor-pointer">▲</button>
+          <div></div>
+          <button type="button" onpointerdown="ArcadeHub.inputDir('LEFT')"
+            class="btn-arcade rounded-xl bg-[#161d24] border border-[#39ff14]/45 active:bg-[#39ff14] active:text-black text-[#39ff14] font-bold text-lg flex items-center justify-center shadow cursor-pointer">◀</button>
+          <div class="rounded-xl bg-[#0d1116] border border-slate-800 flex items-center justify-center text-[10px] text-slate-500">PAD</div>
+          <button type="button" onpointerdown="ArcadeHub.inputDir('RIGHT')"
+            class="btn-arcade rounded-xl bg-[#161d24] border border-[#39ff14]/45 active:bg-[#39ff14] active:text-black text-[#39ff14] font-bold text-lg flex items-center justify-center shadow cursor-pointer">▶</button>
+          <div></div>
+          <button type="button" onpointerdown="ArcadeHub.inputDir('DOWN')"
+            class="btn-arcade rounded-xl bg-[#161d24] border border-[#39ff14]/45 active:bg-[#39ff14] active:text-black text-[#39ff14] font-bold text-lg flex items-center justify-center shadow cursor-pointer">▼</button>
+          <div></div>
+        </div>
+
+        <!-- Primary Action Button -->
+        <div class="flex flex-col items-center gap-2">
+          <button id="touchActionBtn" type="button" onpointerdown="ArcadeHub.triggerAction()"
+            class="btn-arcade w-24 h-24 rounded-full bg-gradient-to-br from-[#b026ff] to-[#6b0fb8] border-2 border-[#fcee09]/70 text-white font-arcade font-black text-xs tracking-wider shadow-[0_0_22px_rgba(176,38,255,0.45)] flex flex-col items-center justify-center cursor-pointer">
+            <span id="touchActionLabel">ROTATE</span>
+            <span class="text-[9px] text-[#fcee09] mt-0.5">[SPACE]</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-[#39ff14]/20 bg-[#090c0f] py-3 px-4 text-center text-xs text-slate-500">
+    TOXIC ARCADE CABINET SYSTEM • ALL HIGH SCORES SAVED LOCALLY • ZERO COINS REQUIRED
+  </footer>
+
+  <!-- ==================== GAME & AUDIO ENGINE SCRIPT ==================== -->
+  <script>
+    /**
+     * 1. RETRO WEB AUDIO SYNTHESIZER (No external sound URLs needed)
+     */
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, type = 'square', duration = 0.08, volume = 0.08, slideTo = null) {
+        if (muted) return;
+        try {
+          ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          }
+          gain.gain.setValueAtTime(volume, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      return {
+        toggle() {
+          muted = !muted;
+          document.getElementById('soundIcon').textContent = muted ? '🔇' : '🔊';
+          document.getElementById('soundLabel').textContent = muted ? 'MUTED' : 'SFX ON';
+          if (muted) {
+            BossMusic.stop();
+          } else {
+            this.blip();
+            const welcomeEl = document.getElementById('welcomeScreen');
+            if (welcomeEl && !welcomeEl.classList.contains('hidden')) {
+              BossMusic.start();
+            }
+          }
+        },
+        isMuted() { return muted; },
+        blip() { playTone(520, 'square', 0.05, 0.06, 680); },
+        eat() { playTone(440, 'triangle', 0.09, 0.1, 880); },
+        powerUp() {
+          playTone(330, 'square', 0.08, 0.08, 660);
+          setTimeout(() => playTone(660, 'square', 0.12, 0.08, 990), 75);
+        },
+        rotate() { playTone(380, 'sine', 0.06, 0.08, 540); },
+        clear() {
+          [523, 659, 784, 1046].forEach((f, i) => {
+            setTimeout(() => playTone(f, 'square', 0.1, 0.08), i * 65);
+          });
+        },
+        hop() { playTone(280, 'triangle', 0.06, 0.08, 460); },
+        crash() { playTone(160, 'sawtooth', 0.28, 0.12, 42); },
+        gameOver() {
+          [392, 349, 311, 261, 196].forEach((f, i) => {
+            setTimeout(() => playTone(f, 'sawtooth', 0.14, 0.08), i * 110);
+          });
+        }
+      };
+    })();
+
+    /**
+     * 1B. RETRO ARCADE BOSS SYNTHESIZER
+     */
+    const BossMusic = (() => {
+      let ctx = null;
+      let timerId = null;
+      let step = 0;
+      let playing = false;
+
+      const BASS_PATTERN = [
+        73.42, 73.42, 146.83, 73.42,  87.31, 87.31, 98.00, 73.42,
+        73.42, 73.42, 146.83, 73.42,  110.00, 103.83, 98.00, 87.31
+      ];
+      const LEAD_PATTERN = [
+        293.66, 0, 293.66, 349.23,    392.00, 0, 349.23, 293.66,
+        261.63, 293.66, 0, 440.00,    415.30, 392.00, 349.23, 261.63
+      ];
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+      }
+
+      function updateLabel() {
+        const icon = document.getElementById('welcomeMusicIcon');
+        const label = document.getElementById('welcomeMusicLabel');
+        if (!icon || !label) return;
+        if (playing) {
+          icon.textContent = '🔊';
+          label.textContent = 'BOSS THEME: PLAYING (MUTE)';
+        } else {
+          icon.textContent = '🎵';
+          label.textContent = 'BOSS THEME: PAUSED (PLAY)';
+        }
+      }
+
+      function scheduleStep() {
+        if (!playing || SoundFX.isMuted()) return;
+        ensureCtx();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const idx = step % 16;
+        const bassFreq = BASS_PATTERN[idx];
+        const leadFreq = LEAD_PATTERN[idx];
+
+        if (bassFreq > 0) {
+          const bOsc = ctx.createOscillator();
+          const bGain = ctx.createGain();
+          bOsc.type = 'sawtooth';
+          bOsc.frequency.setValueAtTime(bassFreq, now);
+          bGain.gain.setValueAtTime(0.085, now);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          bOsc.connect(bGain);
+          bGain.connect(ctx.destination);
+          bOsc.start(now);
+          bOsc.stop(now + 0.135);
+        }
+
+        if (leadFreq > 0) {
+          const lOsc = ctx.createOscillator();
+          const lGain = ctx.createGain();
+          lOsc.type = 'square';
+          lOsc.frequency.setValueAtTime(leadFreq, now);
+          lGain.gain.setValueAtTime(0.045, now);
+          lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          lOsc.connect(lGain);
+          lGain.connect(ctx.destination);
+          lOsc.start(now);
+          lOsc.stop(now + 0.145);
+        }
+
+        if (idx % 2 === 0) {
+          const pOsc = ctx.createOscillator();
+          const pGain = ctx.createGain();
+          pOsc.type = 'triangle';
+          const isSnare = idx % 4 === 2;
+          pOsc.frequency.setValueAtTime(isSnare ? 190 : 95, now);
+          pOsc.frequency.exponentialRampToValueAtTime(32, now + 0.065);
+          pGain.gain.setValueAtTime(isSnare ? 0.07 : 0.09, now);
+          pGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          pOsc.connect(pGain);
+          pGain.connect(ctx.destination);
+          pOsc.start(now);
+          pOsc.stop(now + 0.075);
+        }
+
+        step++;
+      }
+
+      function start() {
+        if (playing || SoundFX.isMuted()) return;
+        ensureCtx();
+        if (ctx && ctx.state === 'suspended') return;
+        playing = true;
+        step = 0;
+        scheduleStep();
+        timerId = setInterval(scheduleStep, 145);
+        updateLabel();
+      }
+
+      function stop() {
+        playing = false;
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        updateLabel();
+      }
+
+      function toggle() {
+        if (playing) {
+          stop();
+        } else {
+          ensureCtx();
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().then(() => start()).catch(() => {});
+          } else {
+            start();
+          }
+        }
+      }
+
+      function bindAutoUnlock() {
+        const unlock = (e) => {
+          if (e && e.target && (e.target.closest('#pressStartBtn') || e.target.closest('#welcomeMusicBtn'))) {
+            return;
+          }
+          const welcomeEl = document.getElementById('welcomeScreen');
+          if (welcomeEl && !welcomeEl.classList.contains('hidden') && !playing && !SoundFX.isMuted()) {
+            ensureCtx();
+            if (ctx) {
+              ctx.resume().then(() => start()).catch(() => {});
+            }
+          }
+          window.removeEventListener('pointerdown', unlock);
+          window.removeEventListener('keydown', unlock);
+        };
+        window.addEventListener('pointerdown', unlock);
+        window.addEventListener('keydown', unlock);
+        setTimeout(() => {
+          try { start(); } catch (e) {}
+        }, 120);
+      }
+
+      return { start, stop, toggle, bindAutoUnlock };
+    })();
+
+    /**
+     * 2. PERSISTENT HIGH SCORES & CATALOG METADATA
+     */
+    const GAMES_CATALOG = [
+      {
+        id: 'caterpillar',
+        title: 'CATERPILLAR',
+        tag: 'GITHUB CLASSIC',
+        accent: '#39ff14',
+        actionLabel: 'BOOST',
+        extraLabel: 'LENGTH',
+        controls: 'Steer with Arrow Keys / WASD or swipe. Press Space or BOOST for hyper-crawl speed! Devour glowing leaves and mutagen berries.',
+        desc: 'Your classic GitHub caterpillar reborn! Grow longer with every toxic leaf while dodging the arena walls and your own segmented tail.'
+      },
+      {
+        id: 'hopper',
+        title: 'TOXIC HOPPER',
+        tag: 'FROGGER STYLE',
+        accent: '#fcee09',
+        actionLabel: 'HOP UP',
+        extraLabel: 'LIVES',
+        controls: 'Hop across toxic highways and floating river logs using Arrow Keys, WASD, or D-Pad. Reach all 5 containment pods at the top!',
+        desc: 'Dodge speeding hazmat trucks and ride mutated logs across the glowing acid river without falling into the sludge.'
+      },
+      {
+        id: 'bioblocks',
+        title: 'BIO-BLOCKS',
+        tag: 'TETRIS STYLE',
+        accent: '#00f0ff',
+        actionLabel: 'HARD DROP',
+        extraLabel: 'LINES',
+        controls: 'Left/Right to move, Up to rotate, Down for soft drop, Space or HARD DROP to slam isotope blocks into place.',
+        desc: 'Contain unstable radioactive tetrominoes inside the reactor core. Clear full horizontal rows before the stack breaches the top.'
+      },
+      {
+        id: 'hazardchomp',
+        title: 'HAZARD CHOMP',
+        tag: 'PAC-MAN STYLE',
+        accent: '#b026ff',
+        actionLabel: 'REVERSE',
+        extraLabel: 'LIVES',
+        controls: 'Navigate the neon maze with Arrow Keys, WASD, or swipe. Grab glowing Mutagen Orbs to turn the security drones vulnerable!',
+        desc: 'Chomp every energy pellet in the bio-lab while outsmarting four patrol drones through wrap-around side tunnels.'
+      }
+    ];
+
+    const ScoreStore = (() => {
+      // Cabinet selection high scores stay strictly in memory for the active visit
+      // so they automatically reset to 0 whenever a user leaves and returns to the site.
+      const sessionScores = {};
+      let currentPlayerName = 'PLAYER 1';
+      let memoryCache = [];
+
+      const LEADERBOARD_KEY = 'toxic_arcade_hall_of_fame_v2';
+      const COOKIE_KEY = 'toxic_arcade_hof';
+      const IDB_NAME = 'ToxicArcadePermanentDB';
+      const IDB_STORE = 'hallOfFame';
+
+      function mergeEntries(listA, listB) {
+        const map = new Map();
+        [...(listA || []), ...(listB || [])].forEach(item => {
+          if (!item || !item.name || !item.gameId || typeof item.score !== 'number') return;
+          const key = `${item.name.toUpperCase()}::${item.gameId}`;
+          const existing = map.get(key);
+          if (!existing || item.score > existing.score) {
+            map.set(key, {
+              name: item.name.toUpperCase(),
+              gameId: item.gameId,
+              gameTitle: item.gameTitle || item.gameId.toUpperCase(),
+              score: item.score,
+              ts: item.ts || Date.now()
+            });
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => b.score - a.score).slice(0, 15);
+      }
+
+      function readCookie() {
+        try {
+          const match = document.cookie.split('; ').find(row => row.startsWith(COOKIE_KEY + '='));
+          if (match) {
+            return JSON.parse(decodeURIComponent(match.split('=')[1]));
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function writeCookie(sorted) {
+        try {
+          const payload = encodeURIComponent(JSON.stringify(sorted.slice(0, 10)));
+          document.cookie = `${COOKIE_KEY}=${payload}; max-age=31536000; path=/; SameSite=Lax`;
+        } catch (e) {}
+      }
+
+      function openIDB() {
+        return new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) return resolve(null);
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function syncFromIndexedDB() {
+        const db = await openIDB();
+        if (!db) return;
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const getReq = store.get('records');
+          getReq.onsuccess = () => {
+            if (Array.isArray(getReq.result) && getReq.result.length > 0) {
+              const merged = mergeEntries(readHallOfFame(), getReq.result);
+              persistAllLayers(merged, false);
+              renderWelcomeLeaderboard();
+            }
+          };
+        } catch (e) {}
+      }
+
+      async function writeToIndexedDB(sorted) {
+        const db = await openIDB();
+        if (!db) return;
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(sorted, 'records');
+        } catch (e) {}
+      }
+
+      function readHallOfFame() {
+        let fromLocal = [];
+        let fromWindow = [];
+        const fromCookie = readCookie();
+
+        try {
+          const raw = localStorage.getItem(LEADERBOARD_KEY);
+          if (raw) fromLocal = JSON.parse(raw);
+        } catch (e) {}
+
+        try {
+          if (window.name && window.name.startsWith('TOXIC_HOF2:')) {
+            fromWindow = JSON.parse(window.name.slice('TOXIC_HOF2:'.length));
+          }
+        } catch (e) {}
+
+        const combined = mergeEntries(
+          mergeEntries(memoryCache, fromLocal),
+          mergeEntries(fromWindow, fromCookie)
+        );
+        memoryCache = combined;
+        return combined;
+      }
+
+      function persistAllLayers(list, syncIDB = true) {
+        const sorted = mergeEntries(list, []);
+        memoryCache = sorted;
+        try {
+          localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(sorted));
+        } catch (e) {}
+        try {
+          window.name = 'TOXIC_HOF2:' + JSON.stringify(sorted);
+        } catch (e) {}
+        writeCookie(sorted);
+        if (syncIDB) {
+          writeToIndexedDB(sorted);
+        }
+        return sorted;
+      }
+
+      function writeHallOfFame(list) {
+        return persistAllLayers(list, true);
+      }
+
+      function showBanner(msg) {
+        const banner = document.getElementById('hofStatusBanner');
+        const txt = document.getElementById('hofStatusText');
+        if (banner && txt) {
+          txt.textContent = msg;
+          banner.classList.remove('hidden');
+        }
+      }
+
+      function exportBackup() {
+        const entries = readHallOfFame();
+        if (entries.length === 0) {
+          showBanner('No scores to back up yet — play a game first!');
+          return;
+        }
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(entries))));
+        const tempInput = document.createElement('textarea');
+        tempInput.value = code;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand('copy');
+          showBanner('Save Code copied to clipboard! Paste it in LOAD CODE anytime if preview storage resets.');
+        } catch (e) {
+          showBanner('Save Code: ' + code);
+        }
+        document.body.removeChild(tempInput);
+      }
+
+      function openRestorePrompt() {
+        const panel = document.getElementById('hofRestorePanel');
+        const input = document.getElementById('hofRestoreInput');
+        if (panel) {
+          panel.classList.toggle('hidden');
+          if (!panel.classList.contains('hidden') && input) {
+            input.value = '';
+            input.focus();
+          }
+        }
+      }
+
+      function applyRestoreCode() {
+        const input = document.getElementById('hofRestoreInput');
+        const panel = document.getElementById('hofRestorePanel');
+        if (!input || !input.value.trim()) return;
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(input.value.trim()))));
+          if (Array.isArray(decoded)) {
+            const merged = mergeEntries(readHallOfFame(), decoded);
+            writeHallOfFame(merged);
+            renderWelcomeLeaderboard();
+            if (panel) panel.classList.add('hidden');
+            showBanner('High scores restored to the Toxic Hall of Fame!');
+            SoundFX.powerUp();
+            return;
+          }
+        } catch (e) {}
+        showBanner('Invalid Save Code — please double-check and try again.');
+        SoundFX.crash();
+      }
+
+      function renderWelcomeLeaderboard() {
+        const container = document.getElementById('welcomeLeaderboardBody');
+        if (!container) return;
+        const entries = readHallOfFame();
+        const rankColors = ['text-[#fcee09] glow-yellow', 'text-[#39ff14]', 'text-[#00f0ff]'];
+
+        if (entries.length === 0) {
+          container.innerHTML = `
+            <div class="py-6 px-3 text-center text-xs text-slate-400">
+              <span class="font-arcade text-[#39ff14] tracking-wider block mb-1">NO HIGH SCORES RECORDED YET</span>
+              <span>Hit <strong class="text-[#fcee09]">PRESS START</strong>, enter your tag, and play any cabinet to claim #1!</span>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = entries.map((entry, index) => {
+          const rankNum = `#${index + 1}`;
+          const rankClass = rankColors[index] || 'text-slate-400';
+          return `
+            <div class="grid grid-cols-12 items-center py-2 px-2 text-xs hover:bg-[#19212a]/70 rounded-lg transition-colors">
+              <div class="col-span-2 font-arcade font-black ${rankClass}">${rankNum}</div>
+              <div class="col-span-4 font-arcade font-bold text-white truncate pr-2">${entry.name}</div>
+              <div class="col-span-3 text-[11px] text-slate-300 truncate pr-2">${entry.gameTitle}</div>
+              <div class="col-span-3 font-arcade font-extrabold text-[#39ff14] text-right">${entry.score}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function recordToHallOfFame(gameId, score) {
+        if (!score || score <= 0) return;
+        const meta = GAMES_CATALOG.find(g => g.id === gameId);
+        const gameTitle = meta ? meta.title : gameId.toUpperCase();
+        const cleanName = (currentPlayerName || 'PLAYER 1').trim().toUpperCase().slice(0, 12) || 'PLAYER 1';
+
+        const entries = readHallOfFame();
+        // Update this player's best entry on this cabinet, or add a new entry for this player
+        const existingIdx = entries.findIndex(e => e.name === cleanName && e.gameId === gameId);
+        if (existingIdx !== -1) {
+          if (score > entries[existingIdx].score) {
+            entries[existingIdx].score = score;
+            entries[existingIdx].ts = Date.now();
+          }
+        } else {
+          entries.push({
+            name: cleanName,
+            gameId,
+            gameTitle,
+            score,
+            ts: Date.now()
+          });
+        }
+        writeHallOfFame(entries);
+        renderWelcomeLeaderboard();
+      }
+
+      return {
+        setPlayerName(name) {
+          const cleaned = (name || '').trim().toUpperCase().slice(0, 12);
+          currentPlayerName = cleaned || 'PLAYER 1';
+          const headerBadge = document.getElementById('activePlayerBadge');
+          const lobbyBadge = document.getElementById('lobbyPlayerName');
+          if (headerBadge) headerBadge.textContent = currentPlayerName;
+          if (lobbyBadge) lobbyBadge.textContent = currentPlayerName;
+        },
+        getPlayerName() {
+          return currentPlayerName;
+        },
+        resetSessionCabinets() {
+          for (const key of Object.keys(sessionScores)) {
+            delete sessionScores[key];
+          }
+        },
+        get(id) {
+          return sessionScores[id] || 0;
+        },
+        set(id, score) {
+          if (score > 0) {
+            recordToHallOfFame(id, score);
+          }
+          const prev = this.get(id);
+          if (score > prev) {
+            sessionScores[id] = score;
+            return true;
+          }
+          return false;
+        },
+        total() {
+          return GAMES_CATALOG.reduce((sum, g) => sum + this.get(g.id), 0);
+        },
+        renderWelcomeLeaderboard,
+        syncFromIndexedDB,
+        exportBackup,
+        openRestorePrompt,
+        applyRestoreCode
+      };
+    })();
+
+    /**
+     * 3. GAME IMPLEMENTATIONS
+     */
+
+    // ---------------------------------------------------------
+    // GAME A: CATERPILLAR
+    // ---------------------------------------------------------
+    function createCaterpillarGame(hub) {
+      const GRID = 20;
+      let cell = 24;
+      let snake = [];
+      let dir = { x: 1, y: 0 };
+      let nextDir = { x: 1, y: 0 };
+      let food = { x: 14, y: 10, super: false };
+      let score = 0;
+      let moveTimer = 0;
+      let boostActive = false;
+      let frameCount = 0;
+
+      function spawnFood() {
+        let valid = false;
+        while (!valid) {
+          food.x = Math.floor(Math.random() * GRID);
+          food.y = Math.floor(Math.random() * GRID);
+          food.super = Math.random() < 0.24;
+          valid = !snake.some(seg => seg.x === food.x && seg.y === food.y);
+        }
+      }
+
+      function init() {
+        snake = [
+          { x: 6, y: 10 },
+          { x: 5, y: 10 },
+          { x: 4, y: 10 },
+          { x: 3, y: 10 }
+        ];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
+        score = 0;
+        moveTimer = 0;
+        boostActive = false;
+        spawnFood();
+        hub.updateHUD(score, snake.length);
+      }
+
+      function setDirection(d) {
+        if (d === 'UP' && dir.y !== 1) nextDir = { x: 0, y: -1 };
+        if (d === 'DOWN' && dir.y !== -1) nextDir = { x: 0, y: 1 };
+        if (d === 'LEFT' && dir.x !== 1) nextDir = { x: -1, y: 0 };
+        if (d === 'RIGHT' && dir.x !== -1) nextDir = { x: 1, y: 0 };
+      }
+
+      function triggerAction() {
+        boostActive = !boostActive;
+        SoundFX.blip();
+      }
+
+      function step() {
+        dir = nextDir;
+        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+
+        if (head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID) {
+          SoundFX.crash();
+          hub.triggerGameOver(score, `Your Caterpillar hit the containment wall at length ${snake.length}!`);
+          return;
+        }
+        if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
+          SoundFX.crash();
+          hub.triggerGameOver(score, `Self-collision! Final Caterpillar length: ${snake.length}.`);
+          return;
+        }
+
+        snake.unshift(head);
+
+        if (head.x === food.x && head.y === food.y) {
+          const pts = food.super ? 50 : 15;
+          score += pts;
+          if (food.super) SoundFX.powerUp();
+          else SoundFX.eat();
+          spawnFood();
+        } else {
+          snake.pop();
+        }
+
+        hub.updateHUD(score, snake.length);
+      }
+
+      function update(dt) {
+        frameCount++;
+        const baseInterval = Math.max(0.065, 0.145 - (snake.length - 4) * 0.0025);
+        const interval = boostActive ? baseInterval * 0.55 : baseInterval;
+        moveTimer += dt;
+        if (moveTimer >= interval) {
+          moveTimer = 0;
+          step();
+        }
+      }
+
+      function draw(ctx, size) {
+        cell = size / GRID;
+        ctx.fillStyle = '#090d10';
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = 'rgba(57, 255, 20, 0.06)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= GRID; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * cell, 0);
+          ctx.lineTo(i * cell, size);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i * cell);
+          ctx.lineTo(size, i * cell);
+          ctx.stroke();
+        }
+
+        const fx = (food.x + 0.5) * cell;
+        const fy = (food.y + 0.5) * cell;
+        const pulse = 1 + Math.sin(frameCount * 0.15) * 0.14;
+        ctx.save();
+        ctx.translate(fx, fy);
+        ctx.scale(pulse, pulse);
+        if (food.super) {
+          ctx.fillStyle = '#b026ff';
+          ctx.shadowColor = '#b026ff';
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.arc(0, 0, cell * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fcee09';
+          ctx.beginPath();
+          ctx.arc(-cell * 0.1, -cell * 0.1, cell * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = '#39ff14';
+          ctx.shadowColor = '#39ff14';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, cell * 0.36, cell * 0.24, -0.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fcee09';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-cell * 0.2, cell * 0.15);
+          ctx.lineTo(cell * 0.22, -cell * 0.15);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        for (let i = snake.length - 1; i >= 0; i--) {
+          const seg = snake[i];
+          const cx = (seg.x + 0.5) * cell;
+          const cy = (seg.y + 0.5) * cell;
+          const isHead = i === 0;
+          const radius = isHead ? cell * 0.45 : cell * 0.39;
+
+          if (!isHead) {
+            ctx.strokeStyle = '#fcee09';
+            ctx.lineWidth = 2;
+            const wiggle = Math.sin(frameCount * 0.25 + i) * 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - radius * 0.6, cy + radius * 0.5);
+            ctx.lineTo(cx - radius * 0.85, cy + radius * 0.95 + wiggle);
+            ctx.moveTo(cx + radius * 0.6, cy + radius * 0.5);
+            ctx.lineTo(cx + radius * 0.85, cy + radius * 0.95 - wiggle);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = isHead ? '#5cff3d' : (i % 2 === 0 ? '#39ff14' : '#26b80d');
+          ctx.shadowColor = '#39ff14';
+          ctx.shadowBlur = isHead ? 14 : 6;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          if (!isHead && i % 2 === 1) {
+            ctx.fillStyle = '#fcee09';
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius * 0.32, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (isHead) {
+            ctx.strokeStyle = '#fcee09';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 4, cy - radius * 0.7);
+            ctx.lineTo(cx - 8, cy - radius * 1.25);
+            ctx.moveTo(cx + 4, cy - radius * 0.7);
+            ctx.lineTo(cx + 8, cy - radius * 1.25);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            const ex = dir.x * 4;
+            const ey = dir.y * 4;
+            ctx.beginPath();
+            ctx.arc(cx - 4 + ex, cy - 2 + ey, 3.2, 0, Math.PI * 2);
+            ctx.arc(cx + 4 + ex, cy - 2 + ey, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0b0e11';
+            ctx.beginPath();
+            ctx.arc(cx - 4 + ex * 1.2, cy - 2 + ey * 1.2, 1.6, 0, Math.PI * 2);
+            ctx.arc(cx + 4 + ex * 1.2, cy - 2 + ey * 1.2, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        if (boostActive) {
+          ctx.fillStyle = 'rgba(252, 238, 9, 0.9)';
+          ctx.font = 'bold 12px Orbitron, sans-serif';
+          ctx.fillText('⚡ HYPER BOOST ACTIVE', 12, 22);
+        }
+      }
+
+      return { init, update, draw, setDirection, triggerAction };
+    }
+
+    // ---------------------------------------------------------
+    // GAME B: TOXIC HOPPER
+    // ---------------------------------------------------------
+    function createToxicHopperGame(hub) {
+      const COLS = 13;
+      const ROWS = 13;
+      let frog = { x: 6, y: 12 };
+      let score = 0;
+      let lives = 3;
+      let level = 1;
+      let highestRow = 12;
+      let pods = [false, false, false, false, false];
+      const POD_COLS = [1, 3, 6, 9, 11];
+      let lanes = [];
+
+      function buildLanes() {
+        const mult = 1 + (level - 1) * 0.18;
+        lanes = [
+          { row: 1, type: 'water', speed: 2.1 * mult, items: [{ x: 0, w: 3 }, { x: 5.5, w: 3 }, { x: 10.5, w: 2.5 }] },
+          { row: 2, type: 'water', speed: -2.6 * mult, items: [{ x: 1, w: 2.5 }, { x: 6, w: 2.5 }, { x: 10, w: 2.5 }] },
+          { row: 3, type: 'water', speed: 1.8 * mult, items: [{ x: 0, w: 4 }, { x: 7, w: 4 }] },
+          { row: 4, type: 'water', speed: -2.2 * mult, items: [{ x: 2, w: 3 }, { x: 8, w: 3 }] },
+          { row: 5, type: 'water', speed: 2.8 * mult, items: [{ x: 1, w: 2 }, { x: 5, w: 2 }, { x: 9, w: 2 }] },
+          { row: 6, type: 'safe' },
+          { row: 7, type: 'road', speed: -3.2 * mult, color: '#b026ff', items: [{ x: 2, w: 2 }, { x: 8, w: 2 }] },
+          { row: 8, type: 'road', speed: 2.4 * mult, color: '#ff3b30', items: [{ x: 1, w: 1.5 }, { x: 5.5, w: 1.5 }, { x: 10, w: 1.5 }] },
+          { row: 9, type: 'road', speed: -2.0 * mult, color: '#fcee09', items: [{ x: 0, w: 2.4 }, { x: 6.5, w: 2.4 }] },
+          { row: 10, type: 'road', speed: 2.9 * mult, color: '#00f0ff', items: [{ x: 2, w: 1.4 }, { x: 7, w: 1.4 }, { x: 11, w: 1.4 }] },
+          { row: 11, type: 'road', speed: -1.8 * mult, color: '#ff9500', items: [{ x: 1, w: 1.6 }, { x: 6, w: 1.6 }, { x: 10.5, w: 1.6 }] },
+          { row: 12, type: 'safe' }
+        ];
+      }
+
+      function resetFrog() {
+        frog = { x: 6, y: 12 };
+        highestRow = 12;
+      }
+
+      function init() {
+        score = 0;
+        lives = 3;
+        level = 1;
+        pods = [false, false, false, false, false];
+        buildLanes();
+        resetFrog();
+        hub.updateHUD(score, lives);
+      }
+
+      function loseLife() {
+        SoundFX.crash();
+        lives--;
+        hub.updateHUD(score, lives);
+        if (lives <= 0) {
+          hub.triggerGameOver(score, `Mutant Hopper dissolved in the toxic zone! Reached Wave ${level}.`);
+        } else {
+          resetFrog();
+        }
+      }
+
+      function setDirection(d) {
+        if (d === 'UP') frog.y = Math.max(0, frog.y - 1);
+        if (d === 'DOWN') frog.y = Math.min(ROWS - 1, frog.y + 1);
+        if (d === 'LEFT') frog.x = Math.max(0, frog.x - 1);
+        if (d === 'RIGHT') frog.x = Math.min(COLS - 1, frog.x + 1);
+
+        SoundFX.hop();
+
+        if (frog.y < highestRow) {
+          score += 10;
+          highestRow = frog.y;
+          hub.updateHUD(score, lives);
+        }
+
+        if (frog.y === 0) {
+          let landedPod = -1;
+          POD_COLS.forEach((pc, idx) => {
+            if (Math.abs(frog.x - pc) <= 0.65) landedPod = idx;
+          });
+
+          if (landedPod !== -1 && !pods[landedPod]) {
+            pods[landedPod] = true;
+            score += 150;
+            SoundFX.powerUp();
+            if (pods.every(Boolean)) {
+              score += 500;
+              level++;
+              pods = [false, false, false, false, false];
+              buildLanes();
+              SoundFX.clear();
+            }
+            hub.updateHUD(score, lives);
+            resetFrog();
+          } else {
+            loseLife();
+          }
+        }
+      }
+
+      function triggerAction() {
+        setDirection('UP');
+      }
+
+      function update(dt) {
+        for (const lane of lanes) {
+          if (!lane.items) continue;
+          for (const item of lane.items) {
+            item.x += lane.speed * dt;
+            if (lane.speed > 0 && item.x > COLS) item.x = -item.w;
+            if (lane.speed < 0 && item.x + item.w < 0) item.x = COLS;
+          }
+        }
+
+        const currentLane = lanes.find(l => l.row === frog.y);
+        if (!currentLane) return;
+
+        if (currentLane.type === 'road') {
+          for (const car of currentLane.items) {
+            if (frog.x + 0.72 > car.x && frog.x + 0.28 < car.x + car.w) {
+              loseLife();
+              return;
+            }
+          }
+        } else if (currentLane.type === 'water') {
+          let onLog = false;
+          for (const log of currentLane.items) {
+            if (frog.x + 0.65 > log.x && frog.x + 0.35 < log.x + log.w) {
+              onLog = true;
+              frog.x += currentLane.speed * dt;
+              break;
+            }
+          }
+          if (!onLog || frog.x < -0.3 || frog.x > COLS - 0.7) {
+            loseLife();
+            return;
+          }
+        }
+      }
+
+      function draw(ctx, size) {
+        const cw = size / COLS;
+        const ch = size / ROWS;
+
+        ctx.fillStyle = '#090d10';
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#072a1e';
+        ctx.fillRect(0, ch, size, ch * 5);
+
+        ctx.fillStyle = '#181424';
+        ctx.fillRect(0, 0, size, ch);
+        POD_COLS.forEach((pc, idx) => {
+          const px = pc * cw;
+          ctx.fillStyle = pods[idx] ? '#39ff14' : '#0b0e11';
+          ctx.strokeStyle = '#fcee09';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(px - cw * 0.1, 3, cw * 1.2, ch - 6, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          if (pods[idx]) {
+            ctx.fillStyle = '#0b0e11';
+            ctx.font = 'bold 14px sans-serif';
+            ctx.fillText('🐸', px + cw * 0.15, ch * 0.72);
+          }
+        });
+
+        [6, 12].forEach(r => {
+          ctx.fillStyle = '#19222b';
+          ctx.fillRect(0, r * ch, size, ch);
+          ctx.strokeStyle = 'rgba(252, 238, 9, 0.28)';
+          ctx.strokeRect(0, r * ch, size, ch);
+        });
+
+        ctx.fillStyle = '#111317';
+        ctx.fillRect(0, 7 * ch, size, ch * 5);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.setLineDash([10, 10]);
+        for (let r = 8; r <= 11; r++) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * ch);
+          ctx.lineTo(size, r * ch);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        for (const lane of lanes) {
+          if (!lane.items) continue;
+          const y = lane.row * ch;
+          for (const item of lane.items) {
+            const x = item.x * cw;
+            const w = item.w * cw;
+            if (lane.type === 'water') {
+              ctx.fillStyle = '#7c4a21';
+              ctx.strokeStyle = '#39ff14';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.roundRect(x + 2, y + 4, w - 4, ch - 8, 8);
+              ctx.fill();
+              ctx.stroke();
+            } else if (lane.type === 'road') {
+              ctx.fillStyle = lane.color;
+              ctx.shadowColor = lane.color;
+              ctx.shadowBlur = 8;
+              ctx.beginPath();
+              ctx.roundRect(x + 2, y + 5, w - 4, ch - 10, 6);
+              ctx.fill();
+              ctx.shadowBlur = 0;
+
+              ctx.fillStyle = '#0b0e11';
+              ctx.fillRect(x + w * 0.22, y + 8, w * 0.56, ch - 16);
+            }
+          }
+        }
+
+        const fx = (frog.x + 0.5) * cw;
+        const fy = (frog.y + 0.5) * ch;
+        ctx.fillStyle = '#39ff14';
+        ctx.shadowColor = '#39ff14';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(fx, fy, cw * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#fcee09';
+        ctx.beginPath();
+        ctx.arc(fx - cw * 0.16, fy - ch * 0.2, 3.2, 0, Math.PI * 2);
+        ctx.arc(fx + cw * 0.16, fy - ch * 0.2, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      return { init, update, draw, setDirection, triggerAction };
+    }
+
+    // ---------------------------------------------------------
+    // GAME C: BIO-BLOCKS
+    // ---------------------------------------------------------
+    function createBioBlocksGame(hub) {
+      const COLS = 10;
+      const ROWS = 20;
+      const SHAPES = [
+        { name: 'I', color: '#00f0ff', matrix: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]] },
+        { name: 'J', color: '#3b82f6', matrix: [[1,0,0],[1,1,1],[0,0,0]] },
+        { name: 'L', color: '#ff9500', matrix: [[0,0,1],[1,1,1],[0,0,0]] },
+        { name: 'O', color: '#fcee09', matrix: [[1,1],[1,1]] },
+        { name: 'S', color: '#39ff14', matrix: [[0,1,1],[1,1,0],[0,0,0]] },
+        { name: 'T', color: '#b026ff', matrix: [[0,1,0],[1,1,1],[0,0,0]] },
+        { name: 'Z', color: '#ff2a6d', matrix: [[1,1,0],[0,1,1],[0,0,0]] }
+      ];
+
+      let board = [];
+      let current = null;
+      let nextPiece = null;
+      let score = 0;
+      let linesCleared = 0;
+      let dropTimer = 0;
+
+      function randomPiece() {
+        const s = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+        return {
+          color: s.color,
+          matrix: s.matrix.map(r => [...r]),
+          x: Math.floor(COLS / 2) - Math.ceil(s.matrix[0].length / 2),
+          y: 0
+        };
+      }
+
+      function collides(piece, offX = 0, offY = 0, mat = piece.matrix) {
+        for (let r = 0; r < mat.length; r++) {
+          for (let c = 0; c < mat[r].length; c++) {
+            if (!mat[r][c]) continue;
+            const nx = piece.x + c + offX;
+            const ny = piece.y + r + offY;
+            if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+            if (ny >= 0 && board[ny][nx]) return true;
+          }
+        }
+        return false;
+      }
+
+      function drawNextPreview() {
+        const nc = document.getElementById('nextPieceCanvas');
+        if (!nc || !nextPiece) return;
+        const nctx = nc.getContext('2d');
+        nctx.fillStyle = '#090c0f';
+        nctx.fillRect(0, 0, nc.width, nc.height);
+        const m = nextPiece.matrix;
+        const bs = 20;
+        const ox = (nc.width - m[0].length * bs) / 2;
+        const oy = (nc.height - m.length * bs) / 2;
+        for (let r = 0; r < m.length; r++) {
+          for (let c = 0; c < m[r].length; c++) {
+            if (m[r][c]) {
+              nctx.fillStyle = nextPiece.color;
+              nctx.fillRect(ox + c * bs + 1, oy + r * bs + 1, bs - 2, bs - 2);
+            }
+          }
+        }
+      }
+
+      function spawnNext() {
+        current = nextPiece || randomPiece();
+        nextPiece = randomPiece();
+        drawNextPreview();
+        if (collides(current, 0, 0)) {
+          SoundFX.crash();
+          hub.triggerGameOver(score, `Reactor containment core overflowed! Total lines cleared: ${linesCleared}.`);
+        }
+      }
+
+      function lockPiece() {
+        for (let r = 0; r < current.matrix.length; r++) {
+          for (let c = 0; c < current.matrix[r].length; c++) {
+            if (!current.matrix[r][c]) continue;
+            const ny = current.y + r;
+            const nx = current.x + c;
+            if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) {
+              board[ny][nx] = current.color;
+            }
+          }
+        }
+
+        let cleared = 0;
+        for (let r = ROWS - 1; r >= 0; r--) {
+          if (board[r].every(cell => cell !== null)) {
+            board.splice(r, 1);
+            board.unshift(Array(COLS).fill(null));
+            cleared++;
+            r++;
+          }
+        }
+
+        if (cleared > 0) {
+          const ptsTable = [0, 100, 300, 500, 800];
+          score += ptsTable[cleared] || 800;
+          linesCleared += cleared;
+          SoundFX.clear();
+        } else {
+          SoundFX.blip();
+        }
+
+        hub.updateHUD(score, linesCleared);
+        spawnNext();
+      }
+
+      function rotateCurrent() {
+        const m = current.matrix;
+        const N = m.length;
+        const rotated = Array.from({ length: N }, (_, r) =>
+          Array.from({ length: N }, (_, c) => m[N - 1 - c][r])
+        );
+        const kicks = [0, -1, 1, -2, 2];
+        for (const k of kicks) {
+          if (!collides(current, k, 0, rotated)) {
+            current.x += k;
+            current.matrix = rotated;
+            SoundFX.rotate();
+            return;
+          }
+        }
+      }
+
+      function hardDrop() {
+        while (!collides(current, 0, 1)) {
+          current.y++;
+          score += 2;
+        }
+        hub.updateHUD(score, linesCleared);
+        lockPiece();
+      }
+
+      function init() {
+        board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        score = 0;
+        linesCleared = 0;
+        dropTimer = 0;
+        nextPiece = randomPiece();
+        spawnNext();
+        hub.updateHUD(score, linesCleared);
+      }
+
+      function setDirection(d) {
+        if (!current) return;
+        if (d === 'LEFT' && !collides(current, -1, 0)) {
+          current.x--;
+          SoundFX.blip();
+        } else if (d === 'RIGHT' && !collides(current, 1, 0)) {
+          current.x++;
+          SoundFX.blip();
+        } else if (d === 'DOWN') {
+          if (!collides(current, 0, 1)) {
+            current.y++;
+            score += 1;
+            hub.updateHUD(score, linesCleared);
+          } else {
+            lockPiece();
+          }
+        } else if (d === 'UP') {
+          rotateCurrent();
+        }
+      }
+
+      function triggerAction() {
+        if (!current) return;
+        rotateCurrent();
+      }
+
+      function update(dt) {
+        if (!current) return;
+        const speed = Math.max(0.14, 0.58 - Math.floor(linesCleared / 5) * 0.06);
+        dropTimer += dt;
+        if (dropTimer >= speed) {
+          dropTimer = 0;
+          if (!collides(current, 0, 1)) {
+            current.y++;
+          } else {
+            lockPiece();
+          }
+        }
+      }
+
+      function drawBlock(ctx, x, y, bs, color, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.fillRect(x + 1, y + 1, bs - 2, bs - 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 2, y + 2, bs - 4, bs - 4);
+        ctx.restore();
+      }
+
+      function draw(ctx, size) {
+        ctx.fillStyle = '#070a0d';
+        ctx.fillRect(0, 0, size, size);
+
+        const bs = size / ROWS;
+        const boardW = bs * COLS;
+        const offsetX = (size - boardW) / 2;
+
+        ctx.fillStyle = '#0b1015';
+        ctx.fillRect(offsetX, 0, boardW, size);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(offsetX, 0, boardW, size);
+
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.07)';
+        ctx.lineWidth = 1;
+        for (let c = 1; c < COLS; c++) {
+          ctx.beginPath();
+          ctx.moveTo(offsetX + c * bs, 0);
+          ctx.lineTo(offsetX + c * bs, size);
+          ctx.stroke();
+        }
+        for (let r = 1; r < ROWS; r++) {
+          ctx.beginPath();
+          ctx.moveTo(offsetX, r * bs);
+          ctx.lineTo(offsetX + boardW, r * bs);
+          ctx.stroke();
+        }
+
+        for (let r = 0; r < ROWS; r++) {
+          if (!board[r]) continue;
+          for (let c = 0; c < COLS; c++) {
+            if (board[r][c]) {
+              drawBlock(ctx, offsetX + c * bs, r * bs, bs, board[r][c]);
+            }
+          }
+        }
+
+        if (current) {
+          let ghostY = current.y;
+          while (!collides(current, 0, ghostY - current.y + 1)) {
+            ghostY++;
+          }
+          for (let r = 0; r < current.matrix.length; r++) {
+            for (let c = 0; c < current.matrix[r].length; c++) {
+              if (current.matrix[r][c]) {
+                drawBlock(ctx, offsetX + (current.x + c) * bs, (ghostY + r) * bs, bs, current.color, 0.2);
+                drawBlock(ctx, offsetX + (current.x + c) * bs, (current.y + r) * bs, bs, current.color, 1);
+              }
+            }
+          }
+        }
+      }
+
+      return { init, update, draw, setDirection, triggerAction, hardDrop };
+    }
+
+    // ---------------------------------------------------------
+    // GAME D: HAZARD CHOMP
+    // ---------------------------------------------------------
+    function createHazardChompGame(hub) {
+      const TEMPLATE = [
+        '###############',
+        '#o.....#.....o#',
+        '#.###.###.###.#',
+        '#.............#',
+        '#.#.#.###.#.#.#',
+        '#...#..#..#...#',
+        '###.##   ##.###',
+        '   .#  B  #.   ',
+        '###.##   ##.###',
+        '#......#......#',
+        '#.###.###.###.#',
+        '#o..#.....#..o#',
+        '###.#.###.#.###',
+        '#.............#',
+        '###############'
+      ];
+      const SIZE = 15;
+      let grid = [];
+      let pelletsLeft = 0;
+      let player = { x: 7, y: 11, prevX: 7, prevY: 11, dir: { x: 0, y: 0 }, nextDir: { x: 0, y: 0 } };
+      let bots = [];
+      let score = 0;
+      let lives = 3;
+      let frightenedTimer = 0;
+      let ghostEatCombo = 0;
+      let floatingTexts = [];
+      let stepTimer = 0;
+      let botTimer = 0;
+      let mouthAnim = 0;
+
+      const PLAYER_STEP_INTERVAL = 0.16;
+
+      function spawnFloatingText(gx, gy, text, color = '#fcee09') {
+        floatingTexts.push({
+          gx: gx + 0.5,
+          gy: gy + 0.5,
+          text,
+          color,
+          life: 1.05,
+          maxLife: 1.05
+        });
+      }
+
+      function resetPositions() {
+        player = { x: 7, y: 11, prevX: 7, prevY: 11, dir: { x: 0, y: 0 }, nextDir: { x: 0, y: 0 } };
+        bots = [
+          { x: 6, y: 7, prevX: 6, prevY: 7, dir: { x: -1, y: 0 }, color: '#ff2a6d', scatterTarget: { x: 1, y: 1 } },
+          { x: 7, y: 7, prevX: 7, prevY: 7, dir: { x: 0, y: -1 }, color: '#00f0ff', scatterTarget: { x: 13, y: 1 } },
+          { x: 8, y: 7, prevX: 8, prevY: 7, dir: { x: 1, y: 0 }, color: '#ff9500', scatterTarget: { x: 1, y: 13 } },
+          { x: 7, y: 6, prevX: 7, prevY: 6, dir: { x: 0, y: -1 }, color: '#39ff14', scatterTarget: { x: 13, y: 13 } }
+        ];
+        stepTimer = 0;
+        botTimer = 0;
+        frightenedTimer = 0;
+        ghostEatCombo = 0;
+      }
+
+      function buildMaze() {
+        grid = [];
+        pelletsLeft = 0;
+        for (let r = 0; r < SIZE; r++) {
+          const row = [];
+          for (let c = 0; c < SIZE; c++) {
+            const ch = TEMPLATE[r][c];
+            if (ch === '#') row.push(1);
+            else if (ch === '.') { row.push(2); pelletsLeft++; }
+            else if (ch === 'o') { row.push(3); pelletsLeft++; }
+            else row.push(0);
+          }
+          grid.push(row);
+        }
+      }
+
+      function init() {
+        score = 0;
+        lives = 3;
+        floatingTexts = [];
+        buildMaze();
+        resetPositions();
+        hub.updateHUD(score, lives);
+      }
+
+      function setDirection(d) {
+        if (d === 'UP') player.nextDir = { x: 0, y: -1 };
+        if (d === 'DOWN') player.nextDir = { x: 0, y: 1 };
+        if (d === 'LEFT') player.nextDir = { x: -1, y: 0 };
+        if (d === 'RIGHT') player.nextDir = { x: 1, y: 0 };
+      }
+
+      function triggerAction() {
+        player.nextDir = { x: -player.dir.x, y: -player.dir.y };
+        SoundFX.blip();
+      }
+
+      function canMove(x, y) {
+        if (y === 7 && (x < 0 || x >= SIZE)) return true;
+        if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) return false;
+        return grid[y][x] !== 1;
+      }
+
+      function stepPlayer() {
+        player.prevX = player.x;
+        player.prevY = player.y;
+
+        if (canMove(player.x + player.nextDir.x, player.y + player.nextDir.y)) {
+          player.dir = { ...player.nextDir };
+        }
+        if (canMove(player.x + player.dir.x, player.y + player.dir.y)) {
+          player.x += player.dir.x;
+          player.y += player.dir.y;
+          if (player.x < 0) {
+            player.x = SIZE - 1;
+            player.prevX = SIZE - 1;
+          }
+          if (player.x >= SIZE) {
+            player.x = 0;
+            player.prevX = 0;
+          }
+        }
+
+        const cellVal = grid[player.y][player.x];
+        if (cellVal === 2) {
+          grid[player.y][player.x] = 0;
+          score += 10;
+          pelletsLeft--;
+          SoundFX.blip();
+          spawnFloatingText(player.x, player.y, '+10', '#39ff14');
+          hub.updateHUD(score, lives);
+        } else if (cellVal === 3) {
+          grid[player.y][player.x] = 0;
+          score += 50;
+          pelletsLeft--;
+          frightenedTimer = 7.5;
+          ghostEatCombo = 0;
+          SoundFX.powerUp();
+          spawnFloatingText(player.x, player.y, '+50', '#b026ff');
+          hub.updateHUD(score, lives);
+        }
+
+        if (pelletsLeft <= 0) {
+          score += 500;
+          SoundFX.clear();
+          spawnFloatingText(7, 7, 'MAZE CLEAR +500!', '#39ff14');
+          buildMaze();
+          resetPositions();
+          hub.updateHUD(score, lives);
+        }
+      }
+
+      function stepBots() {
+        const dirs = [
+          { x: 0, y: -1 },
+          { x: 0, y: 1 },
+          { x: -1, y: 0 },
+          { x: 1, y: 0 }
+        ];
+
+        function wrapCoord(nx, ny) {
+          let wx = nx;
+          if (wx < 0) wx = SIZE - 1;
+          if (wx >= SIZE) wx = 0;
+          return { x: wx, y: ny };
+        }
+
+        // Track every bot's planned tile so no two ghosts ever occupy or swap onto the same space
+        const planned = bots.map(b => ({ x: b.x, y: b.y, prevX: b.x, prevY: b.y }));
+
+        for (let i = 0; i < bots.length; i++) {
+          const bot = bots[i];
+          bot.prevX = bot.x;
+          bot.prevY = bot.y;
+
+          const isTileBlockedByGhost = (tx, ty) => {
+            for (let j = 0; j < bots.length; j++) {
+              if (i === j) continue;
+              // Prevent moving onto another ghost's reserved destination OR swapping head-on into their previous tile
+              if (planned[j].x === tx && planned[j].y === ty) return true;
+              if (planned[j].prevX === tx && planned[j].prevY === ty && planned[j].x === bot.x && planned[j].y === bot.y) {
+                return true;
+              }
+            }
+            return false;
+          };
+
+          const allOpen = dirs.filter(d => {
+            if (!canMove(bot.x + d.x, bot.y + d.y)) return false;
+            const dest = wrapCoord(bot.x + d.x, bot.y + d.y);
+            return !isTileBlockedByGhost(dest.x, dest.y);
+          });
+
+          const nonReverse = allOpen.filter(d => !(d.x === -bot.dir.x && d.y === -bot.dir.y));
+          const choices = nonReverse.length > 0 ? nonReverse : allOpen;
+
+          if (choices.length > 0) {
+            // Keep moving straight unless at a fork, blocked by another ghost, or hitting a wall
+            const canContinueStraight = choices.some(d => d.x === bot.dir.x && d.y === bot.dir.y);
+            let pick = choices[0];
+
+            if (canContinueStraight && choices.length === 1) {
+              pick = bot.dir;
+            } else {
+              const target = frightenedTimer > 0 ? bot.scatterTarget : player;
+              choices.sort((a, b) => {
+                const da = Math.hypot((bot.x + a.x) - target.x, (bot.y + a.y) - target.y);
+                const db = Math.hypot((bot.x + b.x) - target.x, (bot.y + b.y) - target.y);
+                return frightenedTimer > 0 ? db - da : da - db;
+              });
+              if (canContinueStraight && Math.random() < 0.55) {
+                pick = bot.dir;
+              } else {
+                pick = Math.random() < 0.85 ? choices[0] : choices[Math.floor(Math.random() * choices.length)];
+              }
+            }
+
+            bot.dir = pick;
+            const nextPos = wrapCoord(bot.x + pick.x, bot.y + pick.y);
+            if (Math.abs(nextPos.x - bot.x) > 1) {
+              bot.prevX = nextPos.x;
+            }
+            bot.x = nextPos.x;
+            bot.y = nextPos.y;
+            planned[i].x = bot.x;
+            planned[i].y = bot.y;
+          }
+        }
+      }
+
+      function checkCollisions() {
+        for (const bot of bots) {
+          const hitExact = bot.x === player.x && bot.y === player.y;
+          const swappedCells = bot.x === player.prevX && bot.y === player.prevY && bot.prevX === player.x && bot.prevY === player.y;
+          if (hitExact || swappedCells) {
+            if (frightenedTimer > 0) {
+              const comboPoints = 200 * Math.pow(2, Math.min(ghostEatCombo, 3));
+              ghostEatCombo++;
+              score += comboPoints;
+              SoundFX.eat();
+              spawnFloatingText(bot.x, bot.y, `+${comboPoints}`, '#00f0ff');
+              hub.updateHUD(score, lives);
+
+              // Respawn eaten ghost on an unoccupied spawn tile so it never stacks onto another ghost
+              const spawnSpots = [
+                { x: 7, y: 7 },
+                { x: 6, y: 7 },
+                { x: 8, y: 7 },
+                { x: 7, y: 6 }
+              ];
+              const freeSpot = spawnSpots.find(s => !bots.some(other => other !== bot && other.x === s.x && other.y === s.y)) || { x: 7, y: 7 };
+              bot.x = freeSpot.x;
+              bot.y = freeSpot.y;
+              bot.prevX = freeSpot.x;
+              bot.prevY = freeSpot.y;
+              bot.dir = { x: 0, y: -1 };
+            } else {
+              SoundFX.crash();
+              lives--;
+              hub.updateHUD(score, lives);
+              if (lives <= 0) {
+                hub.triggerGameOver(score, 'Caught by the Reactor Security Drones!');
+                return;
+              }
+              resetPositions();
+              return;
+            }
+          }
+        }
+      }
+
+      function update(dt) {
+        mouthAnim += dt * 10;
+        if (frightenedTimer > 0) {
+          frightenedTimer = Math.max(0, frightenedTimer - dt);
+          if (frightenedTimer === 0) ghostEatCombo = 0;
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          floatingTexts[i].life -= dt;
+          floatingTexts[i].gy -= dt * 1.15;
+          if (floatingTexts[i].life <= 0) {
+            floatingTexts.splice(i, 1);
+          }
+        }
+
+        stepTimer += dt;
+        if (stepTimer >= PLAYER_STEP_INTERVAL) {
+          stepTimer -= PLAYER_STEP_INTERVAL;
+          stepPlayer();
+          checkCollisions();
+        }
+
+        botTimer += dt;
+        const botSpeed = frightenedTimer > 0 ? 0.30 : 0.24;
+        if (botTimer >= botSpeed) {
+          botTimer -= botSpeed;
+          stepBots();
+          checkCollisions();
+        }
+      }
+
+      function draw(ctx, size) {
+        const cs = size / SIZE;
+        ctx.fillStyle = '#070a0d';
+        ctx.fillRect(0, 0, size, size);
+
+        for (let r = 0; r < SIZE; r++) {
+          if (!grid[r]) continue;
+          for (let c = 0; c < SIZE; c++) {
+            const val = grid[r][c];
+            const x = c * cs;
+            const y = r * cs;
+            if (val === 1) {
+              ctx.fillStyle = '#141129';
+              ctx.strokeStyle = '#b026ff';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.roundRect(x + 2, y + 2, cs - 4, cs - 4, 5);
+              ctx.fill();
+              ctx.stroke();
+            } else if (val === 2) {
+              ctx.fillStyle = '#39ff14';
+              ctx.beginPath();
+              ctx.arc(x + cs / 2, y + cs / 2, cs * 0.11, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (val === 3) {
+              const pulse = 1 + Math.sin(mouthAnim * 0.8) * 0.2;
+              ctx.fillStyle = '#fcee09';
+              ctx.shadowColor = '#fcee09';
+              ctx.shadowBlur = 12;
+              ctx.beginPath();
+              ctx.arc(x + cs / 2, y + cs / 2, cs * 0.24 * pulse, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.shadowBlur = 0;
+            }
+          }
+        }
+
+        // Smoothly interpolate player position between previous and current tile
+        const playerProgress = Math.min(1, stepTimer / PLAYER_STEP_INTERVAL);
+        const interpPlayerX = player.prevX + (player.x - player.prevX) * playerProgress;
+        const interpPlayerY = player.prevY + (player.y - player.prevY) * playerProgress;
+        const px = (interpPlayerX + 0.5) * cs;
+        const py = (interpPlayerY + 0.5) * cs;
+        const mouth = Math.abs(Math.sin(mouthAnim)) * 0.35 * Math.PI;
+        let angle = 0;
+        if (player.dir.x === -1) angle = Math.PI;
+        if (player.dir.y === -1) angle = -Math.PI / 2;
+        if (player.dir.y === 1) angle = Math.PI / 2;
+
+        ctx.fillStyle = '#fcee09';
+        ctx.shadowColor = '#fcee09';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.arc(px, py, cs * 0.38, angle + mouth, angle + Math.PI * 2 - mouth);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Smoothly interpolate each ghost so they glide continuously instead of teleporting
+        const currentBotSpeed = frightenedTimer > 0 ? 0.30 : 0.24;
+        const botProgress = Math.min(1, botTimer / currentBotSpeed);
+
+        for (const bot of bots) {
+          const interpBotX = bot.prevX + (bot.x - bot.prevX) * botProgress;
+          const interpBotY = bot.prevY + (bot.y - bot.prevY) * botProgress;
+          const bx = (interpBotX + 0.5) * cs;
+          const by = (interpBotY + 0.5) * cs;
+          const r = cs * 0.36;
+          const isEndingSoon = frightenedTimer > 0 && frightenedTimer <= 2.0;
+          const slowPulseWhite = isEndingSoon && Math.floor(frightenedTimer * 2.8) % 2 === 0;
+          const bodyColor = frightenedTimer > 0
+            ? (slowPulseWhite ? '#e2e8f0' : '#1e90ff')
+            : bot.color;
+
+          ctx.fillStyle = bodyColor;
+          ctx.shadowColor = bodyColor;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(bx, by - r * 0.15, r, Math.PI, 0);
+          ctx.lineTo(bx + r, by + r * 0.85);
+          ctx.lineTo(bx + r * 0.35, by + r * 0.55);
+          ctx.lineTo(bx, by + r * 0.85);
+          ctx.lineTo(bx - r * 0.35, by + r * 0.55);
+          ctx.lineTo(bx - r, by + r * 0.85);
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          if (frightenedTimer > 0) {
+            ctx.fillStyle = slowPulseWhite ? '#ef4444' : '#fcee09';
+            ctx.beginPath();
+            ctx.arc(bx - r * 0.35, by - r * 0.15, 2.3, 0, Math.PI * 2);
+            ctx.arc(bx + r * 0.35, by - r * 0.15, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = slowPulseWhite ? '#ef4444' : '#fcee09';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(bx - r * 0.45, by + r * 0.28);
+            ctx.lineTo(bx - r * 0.22, by + r * 0.16);
+            ctx.lineTo(bx, by + r * 0.28);
+            ctx.lineTo(bx + r * 0.22, by + r * 0.16);
+            ctx.lineTo(bx + r * 0.45, by + r * 0.28);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(bx - r * 0.35, by - r * 0.15, 3, 0, Math.PI * 2);
+            ctx.arc(bx + r * 0.35, by - r * 0.15, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0b0e11';
+            ctx.beginPath();
+            ctx.arc(bx - r * 0.35 + bot.dir.x * 1.4, by - r * 0.15 + bot.dir.y * 1.4, 1.5, 0, Math.PI * 2);
+            ctx.arc(bx + r * 0.35 + bot.dir.x * 1.4, by - r * 0.15 + bot.dir.y * 1.4, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        for (const ft of floatingTexts) {
+          const alpha = Math.max(0, Math.min(1, ft.life / ft.maxLife));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = 'bold 13px Orbitron, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.shadowColor = ft.color;
+          ctx.shadowBlur = 8;
+          ctx.fillText(ft.text, ft.gx * cs, ft.gy * cs);
+          ctx.restore();
+        }
+      }
+
+      return { init, update, draw, setDirection, triggerAction };
+    }
+
+    /**
+     * 4. ARCADE HUB CONTROLLER
+     */
+    const ArcadeHub = (() => {
+      let activeGameId = null;
+      let activeGame = null;
+      let rafId = null;
+      let lastTimestamp = 0;
+      let isPaused = false;
+      let isGameOver = false;
+      let currentScore = 0;
+
+      const canvas = document.getElementById('arcadeCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvasContainer');
+
+      function resizeCanvas() {
+        if (!container) return;
+        const rect = container.getBoundingClientRect();
+        const size = Math.max(260, Math.floor(Math.min(rect.width, rect.height)));
+        canvas.width = size;
+        canvas.height = size;
+        if (activeGame) activeGame.draw(ctx, size);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      function renderLobbyThumbnails() {
+        GAMES_CATALOG.forEach(g => {
+          const tc = document.getElementById('thumb_' + g.id);
+          if (!tc) return;
+          const tctx = tc.getContext('2d');
+          const w = tc.width;
+          const h = tc.height;
+          tctx.fillStyle = '#080b0e';
+          tctx.fillRect(0, 0, w, h);
+
+          if (g.id === 'caterpillar') {
+            for (let i = 0; i < 6; i++) {
+              tctx.fillStyle = i === 0 ? '#5cff3d' : (i % 2 === 0 ? '#39ff14' : '#26b80d');
+              tctx.beginPath();
+              tctx.arc(45 + i * 24, 52 + Math.sin(i) * 8, i === 0 ? 14 : 11, 0, Math.PI * 2);
+              tctx.fill();
+            }
+            tctx.fillStyle = '#b026ff';
+            tctx.beginPath();
+            tctx.arc(215, 50, 9, 0, Math.PI * 2);
+            tctx.fill();
+          } else if (g.id === 'hopper') {
+            tctx.fillStyle = '#072a1e';
+            tctx.fillRect(0, 12, w, 34);
+            tctx.fillStyle = '#7c4a21';
+            tctx.fillRect(30, 18, 70, 20);
+            tctx.fillRect(150, 18, 75, 20);
+            tctx.fillStyle = '#39ff14';
+            tctx.beginPath();
+            tctx.arc(130, 74, 12, 0, Math.PI * 2);
+            tctx.fill();
+          } else if (g.id === 'bioblocks') {
+            const cols = ['#00f0ff', '#b026ff', '#39ff14', '#fcee09'];
+            for (let i = 0; i < 6; i++) {
+              tctx.fillStyle = cols[i % cols.length];
+              tctx.fillRect(65 + i * 22, 68, 20, 20);
+            }
+            tctx.fillStyle = '#b026ff';
+            tctx.fillRect(109, 26, 20, 20);
+            tctx.fillRect(87, 46, 64, 20);
+          } else if (g.id === 'hazardchomp') {
+            tctx.strokeStyle = '#b026ff';
+            tctx.lineWidth = 3;
+            tctx.strokeRect(16, 14, w - 32, h - 28);
+            tctx.fillStyle = '#fcee09';
+            tctx.beginPath();
+            tctx.moveTo(75, 52);
+            tctx.arc(75, 52, 16, 0.25 * Math.PI, 1.75 * Math.PI);
+            tctx.closePath();
+            tctx.fill();
+            tctx.fillStyle = '#39ff14';
+            [115, 140, 165].forEach(px => {
+              tctx.beginPath();
+              tctx.arc(px, 52, 4, 0, Math.PI * 2);
+              tctx.fill();
+            });
+            tctx.fillStyle = '#ff2a6d';
+            tctx.beginPath();
+            tctx.arc(205, 52, 14, Math.PI, 0);
+            tctx.lineTo(219, 66);
+            ctx.lineTo(191, 66);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+      }
+
+      function renderLobby() {
+        const grid = document.getElementById('cabinetGrid');
+        grid.innerHTML = GAMES_CATALOG.map(g => {
+          const hi = ScoreStore.get(g.id);
+          return `
+            <article class="cabinet-card rounded-2xl p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider border"
+                    style="color:${g.accent}; border-color:${g.accent}66; background:${g.accent}18;">
+                    ${g.tag}
+                  </span>
+                  <span class="text-xs font-bold text-[#fcee09]">HI: ${hi}</span>
+                </div>
+                <canvas id="thumb_${g.id}" width="260" height="104" class="w-full h-24 rounded-xl border border-slate-800 mb-3"></canvas>
+                <h3 class="font-arcade text-lg font-extrabold text-white tracking-wide">${g.title}</h3>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${g.desc}</p>
+              </div>
+              <button type="button" onclick="ArcadeHub.launchGame('${g.id}')"
+                class="hover-bob btn-arcade mt-4 w-full py-2.5 rounded-xl font-arcade font-extrabold text-xs tracking-widest text-black shadow-lg cursor-pointer"
+                style="background:${g.accent}; box-shadow: 0 0 16px ${g.accent}55;">
+                ▶ PLAY CABINET
+              </button>
+            </article>
+          `;
+        }).join('');
+
+        const total = ScoreStore.total();
+        document.getElementById('totalArcadePoints').textContent = total;
+        document.getElementById('totalArcadePointsMobile').textContent = total;
+        renderLobbyThumbnails();
+      }
+
+      function stopLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function gameLoop(timestamp) {
+        if (!activeGame) return;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
+        lastTimestamp = timestamp;
+
+        if (!isPaused && !isGameOver) {
+          activeGame.update(dt);
+          activeGame.draw(ctx, canvas.width);
+        }
+
+        rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function showOverlay(badge, title, subtitle, btnText) {
+        document.getElementById('overlayBadge').textContent = badge;
+        document.getElementById('overlayTitle').textContent = title;
+        document.getElementById('overlaySubtitle').textContent = subtitle;
+        document.getElementById('overlayPrimaryBtn').textContent = btnText;
+        document.getElementById('canvasOverlay').classList.remove('hidden');
+      }
+
+      function hideOverlay() {
+        document.getElementById('canvasOverlay').classList.add('hidden');
+      }
+
+      const hubInterface = {
+        updateHUD(score, extraVal) {
+          currentScore = score;
+          document.getElementById('hudScore').textContent = score;
+          document.getElementById('hudExtraValue').textContent = extraVal;
+          if (activeGameId && score > 0) {
+            ScoreStore.set(activeGameId, score);
+          }
+          const hi = Math.max(ScoreStore.get(activeGameId), score);
+          document.getElementById('hudHighScore').textContent = hi;
+        },
+        triggerGameOver(finalScore, message) {
+          isGameOver = true;
+          const isNewBest = ScoreStore.set(activeGameId, finalScore);
+          SoundFX.gameOver();
+          showOverlay(
+            isNewBest ? '★ NEW HIGH SCORE ★' : 'SYSTEM HALTED',
+            'GAME OVER',
+            `${message} Final Score: ${finalScore}.`,
+            '↻ PLAY AGAIN'
+          );
+        }
+      };
+
+      function launchGame(id) {
+        const meta = GAMES_CATALOG.find(g => g.id === id);
+        if (!meta) return;
+
+        SoundFX.blip();
+        stopLoop();
+        activeGameId = id;
+        isPaused = false;
+        isGameOver = false;
+        currentScore = 0;
+
+        document.getElementById('lobbyView').classList.add('hidden');
+        document.getElementById('gameView').classList.remove('hidden');
+        document.getElementById('lobbyBackBtn').classList.remove('hidden');
+
+        document.getElementById('hudBadge').textContent = meta.tag;
+        document.getElementById('hudTitle').textContent = meta.title;
+        document.getElementById('hudHighScore').textContent = ScoreStore.get(id);
+        document.getElementById('hudExtraLabel').textContent = meta.extraLabel;
+        document.getElementById('controlsHelpText').textContent = meta.controls;
+        document.getElementById('touchActionLabel').textContent = meta.actionLabel;
+        document.getElementById('actionBtnDesktop').textContent = meta.actionLabel;
+        document.getElementById('pauseBtn').textContent = '⏸ PAUSE';
+
+        const nextBox = document.getElementById('nextPieceBox');
+        if (id === 'bioblocks') nextBox.classList.remove('hidden');
+        else nextBox.classList.add('hidden');
+
+        hideOverlay();
+
+        if (id === 'caterpillar') activeGame = createCaterpillarGame(hubInterface);
+        else if (id === 'hopper') activeGame = createToxicHopperGame(hubInterface);
+        else if (id === 'bioblocks') activeGame = createBioBlocksGame(hubInterface);
+        else if (id === 'hazardchomp') activeGame = createHazardChompGame(hubInterface);
+
+        activeGame.init();
+        resizeCanvas();
+        activeGame.draw(ctx, canvas.width);
+
+        lastTimestamp = performance.now();
+        rafId = requestAnimationFrame(gameLoop);
+      }
+
+      function returnToLobby() {
+        SoundFX.blip();
+        stopLoop();
+        if (activeGameId && currentScore > 0) {
+          ScoreStore.set(activeGameId, currentScore);
+        }
+        activeGame = null;
+        activeGameId = null;
+        document.getElementById('gameView').classList.add('hidden');
+        document.getElementById('lobbyBackBtn').classList.add('hidden');
+        document.getElementById('lobbyView').classList.remove('hidden');
+        renderLobby();
+      }
+
+      function togglePause() {
+        if (!activeGame || isGameOver) return;
+        SoundFX.blip();
+        isPaused = !isPaused;
+        document.getElementById('pauseBtn').textContent = isPaused ? '▶ RESUME' : '⏸ PAUSE';
+        if (isPaused) {
+          showOverlay('CABINET PAUSED', 'GAME PAUSED', 'Take a breather from the toxic fumes.', '▶ RESUME');
+        } else {
+          hideOverlay();
+          lastTimestamp = performance.now();
+        }
+      }
+
+      function restartGame() {
+        if (!activeGameId) return;
+        launchGame(activeGameId);
+      }
+
+      function handleOverlayAction() {
+        if (isGameOver) restartGame();
+        else if (isPaused) togglePause();
+      }
+
+      function inputDir(dir) {
+        if (!activeGame || isPaused || isGameOver) return;
+        activeGame.setDirection(dir);
+      }
+
+      function triggerAction() {
+        if (!activeGame || isPaused || isGameOver) return;
+        if (activeGameId === 'bioblocks' && activeGame.hardDrop) {
+          activeGame.hardDrop();
+        } else {
+          activeGame.triggerAction();
+        }
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const aboutEl = document.getElementById('aboutModal');
+        if (aboutEl && !aboutEl.classList.contains('hidden')) {
+          if (e.code === 'Escape' || e.code === 'Enter' || e.code === 'Space') {
+            e.preventDefault();
+            closeAboutModal();
+          }
+          return;
+        }
+
+        const welcomeEl = document.getElementById('welcomeScreen');
+        if (welcomeEl && !welcomeEl.classList.contains('hidden')) {
+          if (e.code === 'Enter' || e.code === 'Space') {
+            e.preventDefault();
+            enterToxicArcade();
+          }
+          return;
+        }
+
+        if (!activeGameId) return;
+        const keysToBlock = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'];
+        if (keysToBlock.includes(e.code)) e.preventDefault();
+
+        if (e.code === 'KeyP' || e.code === 'Escape') {
+          togglePause();
+          return;
+        }
+
+        if (isPaused || isGameOver) {
+          if (e.code === 'Space' || e.code === 'Enter') handleOverlayAction();
+          return;
+        }
+
+        if (e.code === 'ArrowUp' || e.code === 'KeyW') activeGame.setDirection('UP');
+        else if (e.code === 'ArrowDown' || e.code === 'KeyS') activeGame.setDirection('DOWN');
+        else if (e.code === 'ArrowLeft' || e.code === 'KeyA') activeGame.setDirection('LEFT');
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') activeGame.setDirection('RIGHT');
+        else if (e.code === 'Space') triggerAction();
+      });
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchend', (e) => {
+        if (!activeGame || isPaused || isGameOver || e.changedTouches.length === 0) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          activeGame.setDirection(dx > 0 ? 'RIGHT' : 'LEFT');
+        } else {
+          activeGame.setDirection(dy > 0 ? 'DOWN' : 'UP');
+        }
+      }, { passive: true });
+
+      renderLobby();
+      ScoreStore.renderWelcomeLeaderboard();
+      ScoreStore.syncFromIndexedDB();
+      BossMusic.bindAutoUnlock();
+
+      return {
+        launchGame,
+        returnToLobby,
+        togglePause,
+        restartGame,
+        handleOverlayAction,
+        inputDir,
+        triggerAction,
+        renderLobby
+      };
+    })();
+
+    function enterToxicArcade() {
+      try {
+        SoundFX.blip();
+      } catch (e) {}
+      const modal = document.getElementById('playerNameModal');
+      const input = document.getElementById('playerNameInput');
+      const err = document.getElementById('playerNameError');
+      if (err) err.classList.add('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+        if (input) {
+          input.value = '';
+          setTimeout(() => input.focus(), 40);
+        }
+      }
+    }
+
+    function closeNameModal() {
+      try { SoundFX.blip(); } catch (e) {}
+      const modal = document.getElementById('playerNameModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function confirmPlayerName() {
+      const input = document.getElementById('playerNameInput');
+      const err = document.getElementById('playerNameError');
+      const rawName = input ? input.value.trim() : '';
+
+      if (!rawName) {
+        if (err) err.classList.remove('hidden');
+        if (input) input.focus();
+        try { SoundFX.crash(); } catch (e) {}
+        return;
+      }
+
+      if (err) err.classList.add('hidden');
+      ScoreStore.setPlayerName(rawName);
+      ScoreStore.resetSessionCabinets();
+      ArcadeHub.renderLobby();
+
+      try {
+        BossMusic.stop();
+        SoundFX.powerUp();
+      } catch (e) {}
+
+      const modal = document.getElementById('playerNameModal');
+      if (modal) modal.classList.add('hidden');
+
+      const welcomeEl = document.getElementById('welcomeScreen');
+      if (welcomeEl) {
+        welcomeEl.classList.add('hidden');
+      }
+    }
+
+    function returnToWelcomeScreen() {
+      try {
+        ArcadeHub.returnToLobby();
+        ScoreStore.renderWelcomeLeaderboard();
+        SoundFX.blip();
+      } catch (e) {}
+      const welcomeEl = document.getElementById('welcomeScreen');
+      if (welcomeEl) {
+        welcomeEl.classList.remove('hidden');
+      }
+      try {
+        if (!SoundFX.isMuted()) {
+          BossMusic.start();
+        }
+      } catch (e) {}
+    }
+
+    function toggleBossMusic() {
+      try {
+        BossMusic.toggle();
+      } catch (e) {}
+    }
+
+    function openAboutModal() {
+      try { SoundFX.blip(); } catch (e) {}
+      const modal = document.getElementById('aboutModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAboutModal() {
+      try { SoundFX.blip(); } catch (e) {}
+      const modal = document.getElementById('aboutModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    window.ArcadeHub = ArcadeHub;
+    window.BossMusic = BossMusic;
+    window.SoundFX = SoundFX;
+    window.ScoreStore = ScoreStore;
+    window.enterToxicArcade = enterToxicArcade;
+    window.closeNameModal = closeNameModal;
+    window.confirmPlayerName = confirmPlayerName;
+    window.returnToWelcomeScreen = returnToWelcomeScreen;
+    window.toggleBossMusic = toggleBossMusic;
+    window.openAboutModal = openAboutModal;
+    window.closeAboutModal = closeAboutModal;
+  </script>
+</body>
+</html>
